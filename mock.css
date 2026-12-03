@@ -363,6 +363,18 @@ sup { font-size: 0.72em; line-height: 0; }
 
 .confirm-actions #show-review { grid-column: 1 / -1; order: -1; }
 
+/* Paired buttons on narrow phones: grow taller instead of cutting off text
+   (e.g. "Create a free account" in a half-width button) */
+.confirm-actions .previous,
+.confirm-actions .next {
+  min-width: 0;
+  height: auto;
+  min-height: 50px;
+  padding: 10px 12px;
+  line-height: 1.25;
+  text-align: center;
+}
+
 /* Results */
 .results {
   width: min(560px, 100%);
