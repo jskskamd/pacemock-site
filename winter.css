@@ -1219,3 +1219,5 @@ input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px c
   .about { margin-top: 24px; font-size: 12.5px; }
   .about-points { display: grid; gap: 2px; }
 }
+/* Light theme: no fade on the note, so its small grey text stays readable (about 5.4:1) */
+[data-theme="light"] .about { opacity: 1; }
