@@ -127,7 +127,7 @@
   color: var(--muted);
 }
 .winter-greeting b { font-weight: 600; color: var(--w-gold); }
-:root:not([data-theme="dark"]) .winter-greeting b { color: #b97c12; }
+:root:not([data-theme="dark"]) .winter-greeting b { color: #8a5a0a; } /* deeper gold: about 5.9:1 on the white card */
 
 /* Snow canvas: only ever visible on the intro and results screens */
 .winter-snow {
