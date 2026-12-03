@@ -7,7 +7,7 @@
   <title>Pacemock: NUET mock exams by NU students</title>
   <meta name="description" content="Exclusive NUET-style mock exams created by NU students. Practise Mathematics and Critical Thinking & PS with timed tests, instant scores, topic results and worked solutions.">
   <link rel="canonical" href="https://pacemock.com/">
-  <meta name="theme-color" content="#2f6fde">
+  <meta name="theme-color" content="#0a1030">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Pacemock">
   <meta property="og:title" content="Pacemock: NUET mock exams by NU students">
@@ -22,83 +22,276 @@
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=45">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="winter.css?v=46">
   <script src="theme.js?v=45"></script>
 </head>
 <body>
+  <a class="skip" href="#hero">Skip to content</a>
+
+  <!-- Atmosphere: a starry backdrop and one snow canvas for the whole page -->
+  <div class="sky" aria-hidden="true"></div>
+  <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+  <canvas class="fireworks" id="fireworks" aria-hidden="true"></canvas>
 
   <header class="top wrap">
     <div class="bar">
-      <a class="brand" href="index.html">
+      <a class="brand" href="index.html" aria-label="Pacemock home">
         <svg class="mark" viewBox="0 0 64 44" aria-hidden="true">
           <g fill="none" stroke-width="7" stroke-linecap="round">
             <path class="mark-tail" d="M46 13A23 23 0 0 1 55 34"/>
             <path class="mark-arc" d="M9 34A23 23 0 0 1 46 13"/>
           </g>
-          <circle cx="46" cy="13" r="6.5" fill="#f2b544"/>
+          <circle class="mark-dot" cx="46" cy="13" r="6.5" fill="#f2b544"/>
+          <path class="mark-glint" d="M46 19.5v5M34.5 13h5M52.5 13h5" stroke="#ffe7a8" stroke-width="1.6" stroke-linecap="round"/>
+          <g class="santa-hat">
+            <path class="hat-cap" d="M38.5 7.5 C39 -1.5 46.5 -7.5 55 -5 C58.6 -3.9 61 -.6 60.4 2.8 L57.6 4.2 C57 1.4 55 .2 52.6 1.2 L54.5 7.5 Z"/>
+            <path class="hat-shade" d="M47 -2.5 C50.5 -4.5 55.5 -4.2 58.4 -1.6" />
+            <rect class="hat-fur" x="36.6" y="5.4" width="19.6" height="5.4" rx="2.7"/>
+            <circle class="hat-pom" cx="60.2" cy="4.6" r="2.9"/>
+          </g>
         </svg>
-        Pacemock
+        <span class="brand-name">Pacemock</span>
       </a>
       <div class="top-right">
         <a class="channel" href="https://t.me/Pacemock" target="_blank" rel="noopener" aria-label="Telegram channel @Pacemock">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#27a7e7"/><path fill="#fff" d="M5.5 11.6l12.4-4.8c.6-.2 1.1.1.9.9l-2.1 9.9c-.2.7-.6.9-1.2.6l-3.2-2.4-1.5 1.5c-.2.2-.3.3-.7.3l.2-3.3 6-5.4c.3-.2-.1-.4-.4-.2l-7.4 4.7-3.2-1c-.7-.2-.7-.7.2-1z"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2aa3e0"/><path d="M5.6 11.7l10.5-4.1c.5-.2 1 .1.8.9l-1.8 8.4c-.1.6-.5.7-1 .5l-2.8-2.1-1.4 1.3c-.1.2-.3.3-.6.3l.2-2.8 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.7-.9c-.6-.2-.6-.6.3-.7z" fill="#fff"/></svg>
           <span>@Pacemock</span>
         </a>
-        <button class="icon-button" id="theme" type="button">
-          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
-          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <button class="icon-button" id="snow-toggle" type="button" aria-pressed="true" aria-label="Snowfall on" title="Snowfall">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10.5l3.5-.5-1.5-3M20 13.5l-3.5.5 1.5 3M4 13.5l3.5.5-1.5 3M20 10.5l-3.5-.5 1.5-3"/></svg>
+        </button>
+        <button class="icon-button" id="theme" type="button" aria-label="Switch to light mode">
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
         </button>
         <a class="login" id="account" href="login.html">Log in</a>
         <div class="profile" id="profile" hidden>
           <a class="avatar" id="avatar" href="account.html" aria-label="Your account and statistics"></a>
         </div>
-        <a class="get-started" id="get-started" href="login.html?mode=register">Get Started</a>
+        <a class="get-started" id="get-started" href="login.html?mode=register"><span>Get Started</span></a>
       </div>
     </div>
   </header>
 
   <main class="stage wrap">
-    <section class="card" id="hero">
-      <svg class="wave" viewBox="0 0 1200 240" preserveAspectRatio="none" aria-hidden="true">
-        <path class="wave-fill" d="M0 150C180 90 330 210 560 160S930 60 1200 120V240H0Z"/>
-        <path class="wave-line" d="M0 182C210 122 360 236 600 186S960 96 1200 150"/>
-      </svg>
-      <svg class="arc" viewBox="0 0 300 200" aria-hidden="true">
-        <g fill="none" stroke-width="27" stroke-linecap="round">
-          <path class="arc-tail" d="M236 87A120 120 0 0 1 270 170"/>
-          <path class="arc-main" d="M30 170A120 120 0 0 1 236 87"/>
+    <section class="card" id="hero" tabindex="-1">
+
+      <!-- Night sky inside the card -->
+      <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="card-stars" aria-hidden="true"></div>
+      <div class="moon-glow" aria-hidden="true"></div>
+
+      <!-- A string of lights hung across the top of the card; each bulb can be switched -->
+      <div class="garland" id="garland" aria-hidden="true">
+        <svg class="garland-wire" viewBox="0 0 1200 70" preserveAspectRatio="none">
+          <path d="M-10 6 Q 70 52 150 18 T 310 18 T 470 18 T 630 18 T 790 18 T 950 18 T 1110 18 T 1270 18"/>
+        </svg>
+        <div class="bulbs" id="bulbs"></div>
+      </div>
+
+      <!-- Astana by night, under fresh snow. Baiterek's golden sphere echoes the brand's gold dot -->
+      <svg class="skyline" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="sphere" cx="40%" cy="35%" r="70%">
+            <stop offset="0" stop-color="#fff3c4"/>
+            <stop offset=".45" stop-color="#f2b544"/>
+            <stop offset="1" stop-color="#b9761a"/>
+          </radialGradient>
+          <linearGradient id="drift" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--snow-top)"/>
+            <stop offset="1" stop-color="var(--snow-bottom)"/>
+          </linearGradient>
+          <linearGradient id="drift2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--snow2-top)"/>
+            <stop offset="1" stop-color="var(--snow2-bottom)"/>
+          </linearGradient>
+        </defs>
+        <g class="city">
+          <!-- Khan Shatyr -->
+          <path d="M96 200 L160 92 L224 200Z"/>
+          <path d="M156 92 l4 -14 4 14z"/>
+          <!-- towers -->
+          <rect x="250" y="128" width="30" height="80" rx="2"/>
+          <rect x="286" y="110" width="22" height="98" rx="2"/>
+          <path d="M297 110v-16"/>
+          <!-- Pyramid of Peace -->
+          <path d="M790 206 L842 140 L894 206Z"/>
+          <!-- twin towers & spires -->
+          <rect x="930" y="118" width="26" height="92" rx="2"/>
+          <rect x="962" y="118" width="26" height="92" rx="2"/>
+          <path d="M943 118 l0-14 M975 118 l0-14"/>
+          <rect x="1030" y="146" width="40" height="64" rx="2"/>
+          <rect x="326" y="150" width="54" height="58" rx="2"/>
+          
+          
         </g>
-        <circle cx="236" cy="87" r="29" fill="#f2b544"/>
+        <g class="windows">
+          <rect x="256" y="138" width="4" height="5"/><rect x="268" y="150" width="4" height="5"/><rect x="256" y="168" width="4" height="5"/>
+          <rect x="292" y="124" width="4" height="5"/><rect x="300" y="142" width="4" height="5"/><rect x="292" y="176" width="4" height="5"/>
+          <rect x="936" y="130" width="4" height="5"/><rect x="946" y="152" width="4" height="5"/><rect x="968" y="140" width="4" height="5"/><rect x="978" y="170" width="4" height="5"/>
+          <rect x="336" y="162" width="5" height="5"/><rect x="356" y="174" width="5" height="5"/><rect x="1040" y="160" width="5" height="5"/><rect x="1056" y="178" width="5" height="5"/>
+          
+        </g>
+<g class="nu" transform="translate(600 198)">
+          <defs>
+            <linearGradient id="nuStone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--nu-stone-top)"/><stop offset="1" stop-color="var(--nu-stone-bottom)"/></linearGradient>
+            <linearGradient id="nuCopper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c27a"/><stop offset=".45" stop-color="#c47f34"/><stop offset="1" stop-color="#6e3f14"/></linearGradient>
+            <linearGradient id="nuUplight" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></linearGradient>
+            <pattern id="nuLattice" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#d18c3e"/><path d="M0 2 L2 0 L4 2 L2 4Z" fill="none" stroke="#7a4512" stroke-width=".6"/></pattern>
+          </defs>
+          <!-- wings with end pavilions and their small domes -->
+          <g class="nu-body">
+            <rect x="-172" y="-66" width="344" height="66"/><rect x="-176" y="-70" width="352" height="5"/>
+            <rect x="-180" y="-80" width="46" height="80"/><rect x="134" y="-80" width="46" height="80"/><rect x="-183" y="-85" width="52" height="6"/><rect x="131" y="-85" width="52" height="6"/>
+            <rect x="-167" y="-92" width="26" height="8"/><rect x="141" y="-92" width="26" height="8"/>
+          </g>
+          <path class="nu-dome" d="M-171 -91 C-171 -103 -164 -110 -154 -111 C-144 -110 -137 -103 -137 -91Z M137 -91 C137 -103 144 -110 154 -111 C164 -110 171 -103 171 -91Z"/>
+          <path class="nu-ribs" d="M-165.3 -91 Q-160.8 -106.0 -154 -111 M-159.7 -91 Q-157.4 -106.0 -154 -111 M-154.0 -91 Q-154.0 -106.0 -154 -111 M-148.3 -91 Q-150.6 -106.0 -154 -111 M-142.7 -91 Q-147.2 -106.0 -154 -111 M142.7 -91 Q147.2 -106.0 154 -111 M148.3 -91 Q150.6 -106.0 154 -111 M154.0 -91 Q154.0 -106.0 154 -111 M159.7 -91 Q157.4 -106.0 154 -111 M165.3 -91 Q160.8 -106.0 154 -111"/>
+          <path class="nu-spire" d="M-154 -111 V-124 M154 -111 V-124 M0 -197 V-222"/>
+          <g class="nu-glass"><rect x="-101" y="-52" width="9" height="14"/><rect x="-101" y="-30" width="9" height="18"/><rect x="-115" y="-52" width="9" height="14"/><rect x="-115" y="-30" width="9" height="18"/><rect x="-129" y="-52" width="9" height="14"/><rect x="-129" y="-30" width="9" height="18"/><rect x="-174" y="-62" width="28" height="46"/><rect x="92" y="-52" width="9" height="14"/><rect x="92" y="-30" width="9" height="18"/><rect x="106" y="-52" width="9" height="14"/><rect x="106" y="-30" width="9" height="18"/><rect x="120" y="-52" width="9" height="14"/><rect x="120" y="-30" width="9" height="18"/><rect x="146" y="-62" width="28" height="46"/></g>
+          <g class="nu-uplights"><rect x="-87.6" y="-58" width="1.6" height="58"/><rect x="-100.6" y="-58" width="1.6" height="58"/><rect x="-114.6" y="-58" width="1.6" height="58"/><rect x="-128.6" y="-58" width="1.6" height="58"/><rect x="86" y="-58" width="1.6" height="58"/><rect x="99" y="-58" width="1.6" height="58"/><rect x="113" y="-58" width="1.6" height="58"/><rect x="127" y="-58" width="1.6" height="58"/></g>
+          <!-- rotunda -->
+          <g class="nu-body"><rect x="-76" y="-124" width="152" height="124"/></g>
+          <g class="nu-glass"><rect x="-64" y="-118" width="8" height="11"/><rect x="-54" y="-118" width="8" height="11"/><rect x="-30" y="-118" width="8" height="11"/><rect x="-20" y="-118" width="8" height="11"/><rect x="12" y="-118" width="8" height="11"/><rect x="22" y="-118" width="8" height="11"/><rect x="46" y="-118" width="8" height="11"/><rect x="56" y="-118" width="8" height="11"/></g>
+          <g class="nu-panels"><rect x="-66" y="-86" width="24" height="34"/><rect x="-36" y="-86" width="26" height="34"/><rect x="10" y="-86" width="26" height="34"/><rect x="42" y="-86" width="24" height="34"/></g>
+          <g class="nu-body nu-cols"><rect x="-74" y="-124" width="6" height="124"/><rect x="-46" y="-124" width="6" height="124"/><rect x="-11" y="-124" width="22" height="124"/><rect x="40" y="-124" width="6" height="124"/><rect x="68" y="-124" width="6" height="124"/></g>
+          <g class="nu-uplights"><rect x="-74" y="-60" width="6" height="60"/><rect x="-46" y="-60" width="6" height="60"/><rect x="-11" y="-60" width="22" height="60"/><rect x="40" y="-60" width="6" height="60"/><rect x="68" y="-60" width="6" height="60"/></g>
+          <g class="nu-door"><rect x="-60" y="-42" width="22" height="42"/><rect x="-32" y="-42" width="21" height="42"/><rect x="11" y="-42" width="21" height="42"/><rect x="38" y="-42" width="22" height="42"/></g>
+          <!-- cornice ring with the name -->
+          <g class="nu-body"><rect x="-96" y="-143" width="192" height="17" rx="8.5"/><rect x="-100" y="-147" width="200" height="5" rx="2.5"/><rect x="-62" y="-155" width="124" height="9" rx="2"/></g>
+          <text class="nu-name" x="0" y="-131.3" text-anchor="middle" textLength="164" lengthAdjust="spacingAndGlyphs">NAZARBAYEV UNIVERSITY</text>
+          <!-- main ribbed copper dome -->
+          <path class="nu-dome" d="M-60 -154 C-60 -184 -32 -197 0 -198 C32 -197 60 -184 60 -154Z"/>
+          <path class="nu-ribs" d="M-52.5 -154 Q-31.5 -187.0 0 -198 M-45.0 -154 Q-27.0 -187.0 0 -198 M-37.5 -154 Q-22.5 -187.0 0 -198 M-30.0 -154 Q-18.0 -187.0 0 -198 M-22.5 -154 Q-13.5 -187.0 0 -198 M-15.0 -154 Q-9.0 -187.0 0 -198 M-7.5 -154 Q-4.5 -187.0 0 -198 M0.0 -154 Q0.0 -187.0 0 -198 M7.5 -154 Q4.5 -187.0 0 -198 M15.0 -154 Q9.0 -187.0 0 -198 M22.5 -154 Q13.5 -187.0 0 -198 M30.0 -154 Q18.0 -187.0 0 -198 M37.5 -154 Q22.5 -187.0 0 -198 M45.0 -154 Q27.0 -187.0 0 -198 M52.5 -154 Q31.5 -187.0 0 -198"/>
+          <circle class="nu-dome" cx="0" cy="-199" r="2.4"/>
+          <!-- NU logo on the central pillar (official artwork; white background keyed out) -->
+          <filter id="nuKeyWhite" color-interpolation-filters="sRGB">
+            <!-- white becomes transparent; the gold is deepened to the bronze of the real crest -->
+            <feColorMatrix type="matrix" values=".8 0 0 0 0  0 .68 0 0 0  0 0 .5 0 0  0 0 -1.7 0 1.7"/>
+          </filter>
+          <svg x="-9" y="-76" width="18" height="26.3" viewBox="85 55 250 365" overflow="hidden">
+            <image class="nu-logo" href="nu-logo.png" width="418" height="478"/>
+          </svg>
+          <!-- fresh snow on the domes and roof edges -->
+          <g class="nu-snow">
+            <path d="M-48 -177 C-40 -190 -21 -199.4 0 -199.8 C21 -199.4 40 -190 48 -177 Q43 -173.5 38 -177.5 Q32 -172 25 -176.5 Q18 -171.5 11 -175.8 Q4 -170.8 -3 -175.6 Q-10 -171 -17 -176 Q-24 -171.8 -31 -176.8 Q-38 -173 -43 -177.4 Q-46 -175.6 -48 -177Z"/>
+            <path d="M-166 -103 C-163 -108.5 -159 -111.8 -154 -112.3 C-149 -111.8 -145 -108.5 -142 -103 Q-145 -100.8 -147.5 -102.8 Q-151 -100 -154 -102.4 Q-157 -100 -160.5 -102.8 Q-163 -100.8 -166 -103Z"/><path d="M142 -103 C145 -108.5 149 -111.8 154 -112.3 C159 -111.8 163 -108.5 166 -103 Q163 -100.8 160.5 -102.8 Q157 -100 154 -102.4 Q151 -100 147.5 -102.8 Q145 -100.8 142 -103Z"/>
+            <rect x="-101" y="-149.2" width="202" height="3" rx="1.5"/>
+            <rect x="-63" y="-156.6" width="126" height="2.6" rx="1.3"/>
+            <rect x="-177" y="-71.6" width="101" height="2.8" rx="1.4"/><rect x="76" y="-71.6" width="101" height="2.8" rx="1.4"/>
+            <rect x="-184" y="-86.6" width="54" height="2.8" rx="1.4"/><rect x="130" y="-86.6" width="54" height="2.8" rx="1.4"/>
+          </g>
+        </g>
+        <!-- New Year tree in front of the university -->
+        <g class="xmas-tree" transform="translate(398 214) scale(1.4) translate(0 -214)">
+          <rect class="tree-trunk" x="-4" y="196" width="8" height="18" rx="1"/>
+          <path class="tree-tier" d="M-32 202 Q-16 208 0 202 Q16 208 32 202 L0 146Z"/>
+          <path class="tree-tier" d="M-25 172 Q-12.5 177 0 172 Q12.5 177 25 172 L0 122Z"/>
+          <path class="tree-tier" d="M-18 145 Q-9 149 0 145 Q9 149 18 145 L0 101Z"/>
+          <path class="tree-snow" d="M-32 202 Q-16 208 0 202 Q16 208 32 202 M-25 172 Q-12.5 177 0 172 Q12.5 177 25 172 M-18 145 Q-9 149 0 145 Q9 149 18 145"/>
+          <g class="tree-snowfill">
+            <path d="M-32 202 Q-16 208 0 202 Q16 208 32 202 L29.7 198.2 Q24 201 20 199 Q14 203.6 8 199.4 Q2 202.6 -4 199.4 Q-10 203.6 -16 199.4 Q-22 202 -27 199 Z"/>
+            <path d="M-25 172 Q-12.5 177 0 172 Q12.5 177 25 172 L23.2 168.5 Q18.5 171 14.5 169 Q9.5 173 4.5 169.5 Q0 172 -4.5 169.5 Q-9.5 173 -14.5 169 Q-19 171 -23.2 168.5Z"/>
+            <path d="M-18 145 Q-9 149 0 145 Q9 149 18 145 L16.6 142 Q13 144.2 10 142.6 Q6 145.5 2.5 142.8 Q-1 145.2 -4.5 142.8 Q-8 145.5 -11.5 142.6 Q-14 144.2 -16.6 142Z"/>
+            <path d="M-4.6 112.5 L0 101.5 L4.6 112.5 Q2.2 110.8 0 113 Q-2.2 110.8 -4.6 112.5Z"/>
+            <ellipse cx="-14" cy="187" rx="3.4" ry="1.4" transform="rotate(-20 -14 187)"/><ellipse cx="13" cy="190" rx="3.4" ry="1.4" transform="rotate(18 13 190)"/><ellipse cx="-3" cy="195" rx="3.4" ry="1.4" transform="rotate(0 -3 195)"/><ellipse cx="-10" cy="161" rx="3.4" ry="1.4" transform="rotate(-18 -10 161)"/><ellipse cx="10" cy="159" rx="3.4" ry="1.4" transform="rotate(16 10 159)"/><ellipse cx="-5" cy="134" rx="3.4" ry="1.4" transform="rotate(-14 -5 134)"/><ellipse cx="6" cy="131" rx="3.4" ry="1.4" transform="rotate(14 6 131)"/><ellipse cx="0" cy="153" rx="3.4" ry="1.4" transform="rotate(0 0 153)"/>
+          </g>
+          <path class="tree-garland" d="M-14 128 Q0 136 12 126 M-20 156 Q0 168 20 152 M-27 184 Q0 198 27 180"/>
+          <circle class="tree-light" cx="-20" cy="193" r="1.8" fill="#f2b544" style="--d:0.00s"/><circle class="tree-light" cx="-6" cy="196" r="1.8" fill="#e0565b" style="--d:-0.37s"/><circle class="tree-light" cx="9" cy="195" r="1.8" fill="#9fd0ff" style="--d:-0.74s"/><circle class="tree-light" cx="22" cy="193" r="1.8" fill="#5ee6c9" style="--d:-1.11s"/><circle class="tree-light" cx="-15" cy="165" r="1.8" fill="#e0565b" style="--d:-1.48s"/><circle class="tree-light" cx="0" cy="167" r="1.8" fill="#f2b544" style="--d:-1.85s"/><circle class="tree-light" cx="14" cy="164" r="1.8" fill="#8b7bff" style="--d:-2.22s"/><circle class="tree-light" cx="-9" cy="139" r="1.8" fill="#9fd0ff" style="--d:-2.59s"/><circle class="tree-light" cx="7" cy="138" r="1.8" fill="#e0565b" style="--d:-2.96s"/><circle class="tree-light" cx="-2" cy="121" r="1.8" fill="#f2b544" style="--d:-3.33s"/><circle class="tree-light" cx="-25" cy="186" r="1.8" fill="#8b7bff" style="--d:-3.70s"/><circle class="tree-light" cx="24" cy="184" r="1.8" fill="#f2b544" style="--d:-4.07s"/><circle class="tree-light" cx="-18" cy="158" r="1.8" fill="#5ee6c9" style="--d:-4.44s"/><circle class="tree-light" cx="18" cy="157" r="1.8" fill="#9fd0ff" style="--d:-4.81s"/>
+          <polygon class="tree-star" points="0.0,91.0 2.0,96.2 7.6,96.5 3.2,100.1 4.7,105.5 0.0,102.4 -4.7,105.5 -3.2,100.1 -7.6,96.5 -2.0,96.2"/>
+        </g>
+        <path class="drift-back" d="M0 196 C140 170 260 214 420 196 S700 172 860 196 S1090 214 1200 190 V260 H0Z" fill="url(#drift2)"/>
+        <!-- presents under the tree, sitting on the snow -->
+        <g class="presents">
+          <g class="gift">
+            <rect x="370" y="188" width="17" height="14" rx="1" fill="#d9363e"/>
+            <rect x="369" y="185.5" width="19" height="3.5" rx="1" fill="#b82a31"/>
+            <rect x="377.3" y="185.5" width="2.4" height="16.5" fill="#f2c46a"/>
+            <rect x="370" y="194.3" width="17" height="2" fill="#f2c46a" opacity=".85"/>
+            <ellipse cx="375.9" cy="184" rx="2.8" ry="1.8" fill="none" stroke="#f2c46a" stroke-width="1.3"/>
+            <ellipse cx="381.1" cy="184" rx="2.8" ry="1.8" fill="none" stroke="#f2c46a" stroke-width="1.3"/>
+            <circle cx="378.5" cy="184.4" r="1.3" fill="#f2c46a"/>
+            <rect class="gift-snow" x="369.5" y="184.8" width="7.65" height="1.4" rx=".7"/>
+          </g>
+          <g class="gift">
+            <rect x="389" y="180" width="13" height="22" rx="1" fill="#2f6fe4"/>
+            <rect x="388" y="177.5" width="15" height="3.5" rx="1" fill="#2557c2"/>
+            <rect x="394.3" y="177.5" width="2.4" height="24.5" fill="#eef4ff"/>
+            <rect x="389" y="189.9" width="13" height="2" fill="#eef4ff" opacity=".85"/>
+            <ellipse cx="392.9" cy="176" rx="2.8" ry="1.8" fill="none" stroke="#eef4ff" stroke-width="1.3"/>
+            <ellipse cx="398.1" cy="176" rx="2.8" ry="1.8" fill="none" stroke="#eef4ff" stroke-width="1.3"/>
+            <circle cx="395.5" cy="176.4" r="1.3" fill="#eef4ff"/>
+            <rect class="gift-snow" x="388.5" y="176.8" width="5.8500000000000005" height="1.4" rx=".7"/>
+          </g>
+          <g class="gift">
+            <rect x="404" y="191" width="19" height="11" rx="1" fill="#f2b544"/>
+            <rect x="403" y="188.5" width="21" height="3.5" rx="1" fill="#d69a2c"/>
+            <rect x="412.3" y="188.5" width="2.4" height="13.5" fill="#d9363e"/>
+            <rect x="404" y="195.95" width="19" height="2" fill="#d9363e" opacity=".85"/>
+            <ellipse cx="410.9" cy="187" rx="2.8" ry="1.8" fill="none" stroke="#d9363e" stroke-width="1.3"/>
+            <ellipse cx="416.1" cy="187" rx="2.8" ry="1.8" fill="none" stroke="#d9363e" stroke-width="1.3"/>
+            <circle cx="413.5" cy="187.4" r="1.3" fill="#d9363e"/>
+            <rect class="gift-snow" x="403.5" y="187.8" width="8.55" height="1.4" rx=".7"/>
+          </g>
+          <g class="gift">
+            <rect x="425" y="186" width="12" height="16" rx="1" fill="#2f9a76"/>
+            <rect x="424" y="183.5" width="14" height="3.5" rx="1" fill="#257c5f"/>
+            <rect x="429.8" y="183.5" width="2.4" height="18.5" fill="#f2c46a"/>
+            <rect x="425" y="193.2" width="12" height="2" fill="#f2c46a" opacity=".85"/>
+            <ellipse cx="428.4" cy="182" rx="2.8" ry="1.8" fill="none" stroke="#f2c46a" stroke-width="1.3"/>
+            <ellipse cx="433.6" cy="182" rx="2.8" ry="1.8" fill="none" stroke="#f2c46a" stroke-width="1.3"/>
+            <circle cx="431" cy="182.4" r="1.3" fill="#f2c46a"/>
+            <rect class="gift-snow" x="424.5" y="182.8" width="5.4" height="1.4" rx=".7"/>
+          </g>
+        </g>
+        <path class="drift-front" d="M0 226 C180 196 330 246 560 222 S930 192 1200 218 V260 H0Z" fill="url(#drift)"/>
+        <g class="drift-sparkles">
+          <circle cx="180" cy="232" r="1.4"/><circle cx="420" cy="238" r="1.1"/><circle cx="640" cy="224" r="1.5"/><circle cx="880" cy="214" r="1.2"/><circle cx="1080" cy="226" r="1.4"/><circle cx="300" cy="246" r="1"/><circle cx="760" cy="236" r="1"/>
+        </g>
       </svg>
 
-      <div class="preview" aria-hidden="true">
-        <svg class="orbit" viewBox="0 0 400 300">
-          <ellipse cx="200" cy="150" rx="190" ry="96"/>
-          <circle class="orbit-dot" cx="22" cy="183" r="5"/>
-          <circle class="orbit-dot" cx="372" cy="191" r="5"/>
+      <!-- The pace gauge, dusted with snow; its gold ball is now an ornament (try clicking it) -->
+      <div class="gauge">
+        <svg class="arc" viewBox="0 0 300 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="ice" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset="1" stop-color="#cfe2ff"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke-linecap="round">
+            <path class="arc-tail" d="M236 107A120 120 0 0 1 270 190" stroke-width="27"/>
+            <path class="arc-main" d="M30 190A120 120 0 0 1 236 107" stroke="url(#ice)" stroke-width="27"/>
+            <path class="arc-snow" d="M38 160A120 120 0 0 1 218 92" stroke-width="9"/>
+          </g>
         </svg>
+        <button class="ornament" id="ornament" type="button" aria-label="Festive ornament. Press three times for a surprise">
+          <span class="ornament-cap" aria-hidden="true"></span>
+          <span class="ornament-ball" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <!-- Sample question, now snow-capped and counting down to 2027 -->
+      <div class="preview" aria-hidden="true">
         <span class="orb orb-blue"></span>
         <span class="orb orb-gold"></span>
         <div class="preview-card">
+          <svg class="snowcap" viewBox="0 0 300 40" preserveAspectRatio="none">
+            <path d="M0 22 Q0 4 18 4 H282 Q300 4 300 22 Q290 30 276 24 Q262 36 246 26 Q232 34 214 25 Q196 38 176 26 Q160 33 140 24 Q122 37 102 26 Q86 33 68 25 Q50 36 32 26 Q16 32 0 22Z"/>
+          </svg>
           <div class="preview-head">
             <span>Math · Q11 of 30</span>
-            <span class="preview-timer"><i></i>41:26</span>
+            <span class="preview-timer"><i></i><span id="preview-count">41:26</span></span>
           </div>
           <div class="preview-progress"><i></i></div>
           <p class="preview-title">Question 11 <span>4 marks</span></p>
           <p class="preview-q">Find the sum of all the solutions of 9<sup>x</sup> − 4 × 3<sup>x+1</sup> + 27 = 0.</p>
-          <div class="preview-options">
-            <span><b>A</b>1</span><span><b>B</b>2</span><span class="picked"><b>C</b>3</span><span><b>D</b>4</span>
+          <div class="preview-options" id="preview-options">
+            <span><b>A</b>1</span><span><b>B</b>2</span><span class="picked" data-correct><b>C</b>3</span><span><b>D</b>4</span>
             <span><b>E</b>6</span><span><b>F</b>9</span><span><b>G</b>12</span><span><b>H</b>27</span>
           </div>
-        </div>
-      </div>
-      <div class="cube" aria-hidden="true">
-        <div class="cube-body">
-          <span class="face front"><span>x<sup>2</sup></span></span>
-          <span class="face side"></span>
-          <span class="face lid"></span>
+          <p class="preview-toast" id="preview-toast"></p>
         </div>
       </div>
 
@@ -107,31 +300,26 @@
         <div class="intro-home">
           <h1>Prepare for <span class="accent">NUET</span> with Pacemock</h1>
           <p class="lede">Exclusive NUET-style mock exams created by NU students</p>
-
           <ul class="facts">
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>30 questions</li>
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>60-minute timer</li>
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 15l4-4 3 3 5-6"/></svg>Math + Critical Thinking</li>
           </ul>
         </div>
-
         <!-- With the mocks open -->
         <div class="intro-mocks">
           <p class="eyebrow">NUET Math &amp; Critical Thinking</p>
           <h2 class="hero-title">Practice. Improve. <span class="accent">Ace NUET.</span></h2>
           <p class="lede">Realistic NUET-style mock exams with full solutions, marking and performance tracking.</p>
         </div>
-
         <div class="choice">
           <div class="start-area">
-            <button class="start" id="start-mock" type="button">Start mock test <span aria-hidden="true">→</span></button>
+            <button class="start" id="start-mock" type="button"><span class="start-label">Start mock test</span> <span class="start-arrow" aria-hidden="true">→</span></button>
           </div>
-
           <div class="mocks" id="mocks" inert>
             <button class="back" id="back" type="button">← Back</button>
           </div>
         </div>
-
         <ul class="features">
           <li>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l7-7M16 5h3v3"/></svg>
@@ -154,16 +342,62 @@
         <div class="subject-list" id="subject-list"></div>
       </div>
     </section>
+
+    <!-- New Year countdown band -->
+    <section class="countdown" id="countdown" aria-labelledby="countdown-title">
+      <div class="countdown-copy">
+        <p class="countdown-kicker">Countdown to <em>2027</em> · Astana time</p>
+        <h2 id="countdown-title">Start the new year with a mock already behind you.</h2>
+      </div>
+      <div class="clock" role="timer" aria-live="off" aria-label="Time left until 2027">
+        <div><b id="cd-d">00</b><span>days</span></div>
+        <div><b id="cd-h">00</b><span>hours</span></div>
+        <div><b id="cd-m">00</b><span>min</span></div>
+        <div><b id="cd-s">00</b><span>sec</span></div>
+      </div>
+    </section>
+
+    <!-- NUET 2027 countdown, by city -->
+    <section class="nuet" id="nuet" aria-labelledby="nuet-title">
+      <div class="nuet-stub" aria-hidden="true">
+        <span class="nuet-month" id="nuet-month">Feb</span>
+        <span class="nuet-day" id="nuet-day">7</span>
+        <span class="nuet-weekday" id="nuet-weekday">Sunday</span>
+      </div>
+      <div class="nuet-info">
+        <h2 class="nuet-kicker" id="nuet-title">NUET Countdown</h2>
+        <label class="nuet-pick">
+          <span class="sr">Your city</span>
+          <select id="nuet-city"></select>
+        </label>
+        <p class="nuet-when" id="nuet-when">Sunday, 7 February 2027</p>
+        <div class="nuet-sessions" id="nuet-sessions" role="radiogroup" aria-label="Exam date" hidden></div>
+      </div>
+      <div class="clock nuet-clock" role="timer" aria-live="off" aria-labelledby="nuet-title">
+        <div><b id="nt-d">00</b><span>days</span></div>
+        <div><b id="nt-h">00</b><span>hours</span></div>
+        <div><b id="nt-m">00</b><span>min</span></div>
+        <div><b id="nt-s">00</b><span>sec</span></div>
+      </div>
+    </section>
   </main>
 
   <dialog class="pay" id="pay" aria-labelledby="pay-title">
+    <svg class="pay-sprig" viewBox="0 0 120 60" aria-hidden="true">
+      <path class="needles" d="M4 50 C30 40 60 30 112 8"/>
+      <g class="needles">
+        <path d="M22 44l-6-12M22 44l4-13M38 38l-5-13M38 38l6-12M54 32l-4-13M54 32l7-11M70 25l-3-13M70 25l8-10M86 18l-2-12M86 18l9-8M100 12l-1-9M100 12l8-5"/>
+        <path d="M22 44l-10 4M38 38l-8 8M54 32l-6 10M70 25l-4 11M86 18l-2 11M100 12l1 10"/>
+      </g>
+      <circle cx="46" cy="44" r="6" fill="#d94c4c"/><circle cx="44" cy="42" r="1.6" fill="#fff" opacity=".7"/>
+      <circle cx="62" cy="38" r="5" fill="#f2b544"/><circle cx="60.5" cy="36.5" r="1.3" fill="#fff" opacity=".7"/>
+    </svg>
     <div class="pay-head">
       <h2 id="pay-title">Payment</h2>
       <button class="pay-close" id="pay-close" type="button" aria-label="Close">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-
     <div class="pay-card">
       <p class="pay-label" id="pay-for"></p>
       <p class="pay-amount"><span id="pay-amount"></span> <s class="pay-old" id="pay-old" hidden></s></p>
@@ -176,7 +410,6 @@
       </div>
       <p class="pay-timer" id="pay-timer"><span aria-hidden="true">⏳</span> <span id="pay-timer-label">Pay within</span> <strong id="pay-time">5:00</strong></p>
     </div>
-
     <form class="pay-form" id="pay-form" novalidate>
       <div class="promo">
         <button class="promo-toggle" id="promo-toggle" type="button">Have a promo code?</button>
@@ -186,32 +419,31 @@
         </div>
         <p class="promo-note" id="promo-note" aria-live="polite" hidden></p>
       </div>
-
       <p class="pay-hint" id="pay-hint">After the transfer, enter the name your Kaspi account shows, so we can find your payment.</p>
-
       <label class="pay-field" id="sender-field">Sender name in Kaspi
         <input id="sender" type="text" autocomplete="name" maxlength="80" placeholder="First and last name">
       </label>
-
       <p class="pay-error" id="pay-error" role="alert" hidden></p>
       <button class="pay-submit" id="pay-submit" type="submit">Send for review</button>
     </form>
-
     <div class="pay-done" id="pay-done" hidden>
-      <svg class="pay-done-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24"/><path d="M14 25l7 7 13-14"/></svg>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15 24.5l6 6 12-13"/></svg>
       <h3 id="pay-done-title">Sent for review</h3>
       <p id="pay-done-text">We'll find your transfer by your Kaspi name and unlock the mock on this account. It opens here once it's approved.</p>
       <button class="pay-submit" id="pay-ok" type="button">Done</button>
     </div>
-
     <div class="pay-signin" id="pay-signin" hidden>
       <p class="pay-hint">Create an account first, so we can unlock the mock for you after you pay.</p>
       <a class="pay-submit" href="login.html?mode=register">Create an account</a>
     </div>
   </dialog>
 
+  <div class="greeting" id="greeting" role="status" aria-live="polite"></div>
+
   <footer class="end wrap">
+    <p class="end-wish">Happy New Year from the Pacemock team <span aria-hidden="true">✦</span> Жаңа жылыңызбен! <span aria-hidden="true">✦</span> С Новым годом!</p>
     <p>Pacemock is an independent study site, not connected to Nazarbayev University.</p>
+    <p class="end-hint">Psst… type <kbd>2027</kbd> anywhere, or ring the golden ornament three times.</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
@@ -492,5 +724,8 @@
     });
   </script>
 
+
+  <!-- New Year Edition 2027: the seasonal layer, after the site’s own scripts -->
+  <script src="winter.js?v=46"></script>
 </body>
 </html>
