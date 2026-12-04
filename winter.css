@@ -1004,6 +1004,9 @@ input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px c
 .nuet-pick select:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .nuet-pick option { font-size: 15px; font-weight: 500; color: #121a2e; background: #fff; }
 .nuet-when { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.nuet-all { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--gold); text-decoration: none; }
+.nuet-all:hover { text-decoration: underline; }
+:root[data-theme="light"] .nuet-all { color: #8a5a0a; }
 
 /* Two-date cities: a small segmented switch */
 .nuet-sessions {

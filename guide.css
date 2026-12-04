@@ -1,0 +1,156 @@
+/* Pacemock guide pages (NUET dates, how-tos). Same winter palette as the homepage, calmer layout. */
+
+:root {
+  --brand: #2f6fe4;
+  --gold: #f2b544;
+  --gold-text: #f2b544;
+  --page: #070b1c;
+  --page-glow: #13205a;
+  --text: #f2f4f7;
+  --muted: #a8b3cc;
+  --panel: rgba(17, 25, 56, .66);
+  --panel-line: rgba(160, 190, 255, .14);
+  --chip: rgba(255, 255, 255, .06);
+  --icon-hover: rgba(255, 255, 255, .08);
+  --field: rgba(255, 255, 255, .06);
+  --field-line: rgba(255, 255, 255, .14);
+  --radius: 22px;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --gold-text: #8a5a0a;
+  --page: #eef3fb;
+  --page-glow: #d8e6ff;
+  --text: #121a2e;
+  --muted: #55627d;
+  --panel: rgba(255, 255, 255, .82);
+  --panel-line: rgba(47, 111, 228, .14);
+  --chip: rgba(20, 40, 90, .05);
+  --icon-hover: rgba(20, 40, 90, .07);
+  --field: #f4f7fc;
+  --field-line: rgba(20, 40, 90, .14);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 400 17px/1.65 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 520px at 50% -160px, var(--page-glow), transparent 70%),
+    var(--page);
+}
+
+a { color: inherit; }
+.wrap { width: min(100% - 40px, 820px); margin-inline: auto; }
+
+.skip { position: absolute; left: -999px; top: 8px; padding: 8px 14px; border-radius: 10px; background: var(--brand); color: #fff; z-index: 10; }
+.skip:focus { left: 12px; }
+
+/* Top bar */
+.top { padding: 18px 0; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; text-decoration: none; }
+.mark { width: 34px; height: 24px; }
+.mark-arc { stroke: var(--brand); }
+.mark-tail { stroke: #7fa7f0; }
+.top-right { display: flex; align-items: center; gap: 8px; }
+.lang, .icon-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 40px; min-width: 40px; padding: 0 12px; border: 1px solid var(--panel-line); border-radius: 999px;
+  background: var(--chip); color: var(--text); font: 600 14px Inter, system-ui, sans-serif; text-decoration: none; cursor: pointer;
+}
+.lang:hover, .icon-button:hover { background: var(--icon-hover); }
+.icon-button { padding: 0; }
+.icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.icon-moon { fill: currentColor !important; stroke: none !important; }
+:root[data-theme="dark"] .icon-moon, :root[data-theme="light"] .icon-sun { display: none; }
+
+/* Article */
+.crumbs { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+
+h1 {
+  margin: 14px 0 12px;
+  font: 600 clamp(32px, 6vw, 48px)/1.1 Inter, system-ui, sans-serif;
+  letter-spacing: -.02em;
+}
+h1 em { font-family: Fraunces, Georgia, serif; font-style: italic; font-weight: 600; color: var(--gold-text); }
+h2 { margin: 48px 0 12px; font-size: clamp(23px, 3.4vw, 28px); line-height: 1.25; letter-spacing: -.01em; }
+h3 { margin: 26px 0 6px; font-size: 18px; }
+.lead { margin: 0 0 8px; font-size: clamp(18px, 2.4vw, 20px); color: var(--muted); }
+.updated { margin: 0; font-size: 14px; color: var(--muted); }
+p, li { max-width: 68ch; }
+strong { font-weight: 600; }
+
+.panel {
+  margin: 28px 0;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+}
+
+/* Countdown card */
+.count-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; font-weight: 600; }
+.count-head select {
+  height: 42px; padding: 0 36px 0 14px; border: 1px solid var(--field-line); border-radius: 12px;
+  background: var(--field); color: var(--text); font: 600 16px Inter, system-ui, sans-serif;
+}
+.count-date { margin: 0; font-size: clamp(22px, 3.6vw, 28px); font-weight: 700; }
+.count-left { margin: 4px 0 0; color: var(--muted); }
+.count-left b { color: var(--gold-text); font-size: 1.15em; }
+.count-also { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+
+.cta {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 14px 22px;
+  border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none;
+  box-shadow: 0 10px 30px -12px rgba(47, 111, 228, .8);
+}
+.cta:hover { background: #2760cc; }
+.cta:focus-visible, a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.cta-note { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
+
+/* Tables */
+.table-scroll { overflow-x: auto; margin: 16px 0; border: 1px solid var(--panel-line); border-radius: 16px; background: var(--panel); }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { padding: 12px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--panel-line); }
+tr:last-child td { border-bottom: 0; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+td:first-child { white-space: nowrap; font-weight: 600; }
+tr.is-next td { background: rgba(242, 181, 68, .1); }
+
+.cities { columns: 2 200px; gap: 24px; padding: 0; list-style: none; margin: 12px 0; }
+.cities li { break-inside: avoid; padding: 6px 0; border-bottom: 1px dashed var(--panel-line); }
+.cities span { color: var(--muted); }
+
+ol.steps, ul.ticks { padding-left: 22px; }
+ol.steps li, ul.ticks li { margin: 8px 0; }
+
+/* FAQ */
+details { border-bottom: 1px solid var(--panel-line); padding: 14px 0; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 8px 0 0; color: var(--muted); }
+
+.note { font-size: 15px; color: var(--muted); }
+
+footer { margin-top: 64px; padding: 28px 0 48px; border-top: 1px solid var(--panel-line); font-size: 14px; color: var(--muted); }
+footer p { margin: 6px 0; }
+
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .wrap { width: min(100% - 28px, 820px); }
+  th, td { padding: 10px 12px; }
+  .lang span { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; }
+}
