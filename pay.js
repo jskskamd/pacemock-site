@@ -117,6 +117,7 @@ function openPayment(mockId, title, note) {
   else payShowView(payUser ? "form" : "signin");
   if (status === "rejected") payShowError("We couldn't find your last transfer for this mock. Check the name and send it again.");
   payEl("pay").showModal();
+  window.pmTrack?.("payment_open", { mock: mockId, signed_in: Boolean(payUser) });
 }
 
 async function sendPayment(e) {
@@ -144,6 +145,13 @@ async function sendPayment(e) {
     return payShowError("We couldn't send your payment. Please try again in a minute.");
   }
   const unlocked = data === "approved";
+  if (!error) {
+    const off = promo ? promo.percent || 0 : 0;
+    window.pmTrack?.(unlocked ? "promo_unlock" : "payment_sent", {
+      mock: paying.mockId, currency: "KZT", value: Math.round(PAYMENT.price * (100 - off) / 100),
+      promo_code: promo?.code || "",
+    });
+  }
   paymentStatus.set(paying.mockId, unlocked ? "approved" : "pending");
   if (!unlocked) paying.note.textContent = lockedNote(paying.mockId);
   payShowDone(unlocked);

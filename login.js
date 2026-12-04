@@ -45,7 +45,10 @@ function askToVerify(email, text) {
 const actions = {
   async login(email, password) {
     const { error } = await db.auth.signInWithPassword({ email, password });
-    if (!error) return location.assign(afterLogin);
+    if (!error) {
+      window.pmTrack?.("login", { method: "email" });
+      return location.assign(afterLogin);
+    }
     if (/confirm/i.test(error.message)) return askToVerify(email, "Please verify your email first. Check your inbox.");
     say(/invalid login/i.test(error.message) ? "Wrong email or password." : "We couldn't log you in. Please try again in a minute.");
   },
@@ -58,6 +61,7 @@ const actions = {
     if (error) return say(error.message);
     // Supabase returns no identities when the email already has an account
     if (data.user && data.user.identities.length === 0) return say("This email already has an account. Log in instead.");
+    window.pmTrack?.("sign_up", { method: "email" });
     askToVerify(email, `We sent a verification link to ${email}. Open it to finish registering.`);
   },
   async forgot(email) {
