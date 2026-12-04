@@ -1,6 +1,6 @@
 // Kaspi payment for an exclusive mock: the buyer transfers by hand and sends their Kaspi name.
-// Unlocking the mock in the admin panel or with the bot approves the payment (see supabase/payments.sql).
-// A promo code takes a percentage off; the database works out the discount (supabase/promo-codes.sql),
+// Unlocking the mock in the admin panel or with the bot approves the payment (see the payments SQL, kept outside this public repo).
+// A promo code takes a percentage off; the database works out the discount (promo codes SQL, kept outside this public repo),
 // and a 100% code unlocks the mock straight away.
 // Minutes the window gives the buyer to pay. Running out only changes the label: the form still works,
 // so someone who has already transferred can always send their name.

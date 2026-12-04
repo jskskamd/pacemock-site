@@ -1,6 +1,6 @@
 // The admin panel: every account, with one switch for each paid mock.
 // Mock 2 is sold as one bundle (math2 + crit2), so its switch opens or closes every part.
-// The database checks that the signed-in account is an admin (supabase/admin.sql),
+// The database checks that the signed-in account is an admin (the admin SQL, kept outside this public repo),
 // so this page is only a view: for anyone else the calls are refused.
 
 const $ = (id) => document.getElementById(id);
@@ -134,8 +134,19 @@ function receipt(payment) {
   return link;
 }
 
+// A real 100% promo code unlocks the mock at once, so a waiting payment that claims one
+// did not come through the normal payment form
+const suspicious = (payment) => payment.status === "pending" && payment.discount >= 100;
+
 async function review(payment, approve, buttons) {
   if (!approve && !confirm(`Reject the receipt from ${payment.email}? They'll be asked to send a new one.`)) return;
+  if (approve) {
+    const mock = payment.mock_title || payment.mock_id;
+    const question = suspicious(payment)
+      ? `Warning: this payment claims a 100% discount, but real 100% codes unlock straight away, so it did not come through the payment form.\n\nUnlock ${mock} for ${payment.email} anyway?`
+      : `Unlock ${mock} for ${payment.email}?\n\nCheck that ${amountNote(payment)} arrived in Kaspi from "${payment.sender_name || "?"}".`;
+    if (!confirm(question)) return;
+  }
   buttons.forEach((button) => { button.disabled = true; });
   const { error } = await db.rpc("admin_review_payment", { payment: payment.id, approve });
   if (error) {
@@ -182,7 +193,9 @@ function paymentRows() {
     info.append(
       element("strong", "", payment.email),
       element("span", "", `${payment.mock_title || payment.mock_id} · ${amountNote(payment)}`),
-      element("span", "", payment.discount === 100 ? "No transfer needed" : `Kaspi name: ${payment.sender_name}`),
+      suspicious(payment)
+        ? element("span", "payment-warning", "⚠ Claims 100% off but is waiting: not sent through the payment form")
+        : element("span", "", payment.discount === 100 ? "No transfer needed" : `Kaspi name: ${payment.sender_name}`),
       element("span", "", dateTime(payment.created_at)),
     );
     const actions = element("div", "payment-actions");
