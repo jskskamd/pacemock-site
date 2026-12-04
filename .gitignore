@@ -1,0 +1,3 @@
+# Database SQL and edge functions live outside this public repo
+# (they held paid questions and answers). Keep them in a private place.
+supabase/

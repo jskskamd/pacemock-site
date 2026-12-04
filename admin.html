@@ -5,6 +5,14 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://tjwihtzuqxwjcgsfmxfe.supabase.co wss://tjwihtzuqxwjcgsfmxfe.supabase.co; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
+  <!-- Clickjacking guard: GitHub Pages can't send frame-ancestors / X-Frame-Options, so the
+       panel stays hidden unless it is the top window, and a framing page gets navigated away -->
+  <style id="frame-guard">html { display: none !important; }</style>
+  <script>
+    if (window.self === window.top) document.getElementById("frame-guard").remove();
+    else window.top.location = window.self.location.href;
+  </script>
+  <style>.payment-warning { color: #d9534a; font-weight: 600; }</style>
   <title>Admin panel · Pacemock</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,6 +104,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="config.js?v=45"></script>
   <script src="auth.js?v=45"></script>
-  <script src="admin.js?v=45"></script>
+  <script src="admin.js?v=46"></script>
 </body>
 </html>
