@@ -368,7 +368,7 @@ sup { font-size: 0.72em; line-height: 0; }
 .share-dialog { width: min(92vw, 420px); }
 .share-dialog img { display: block; width: min(100%, 190px); margin: 0 auto 18px; border-radius: 14px; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); }
 .share-dialog .confirm-actions a { display: grid; place-items: center; text-align: center; text-decoration: none; }
-.share-dialog .share-close { grid-column: 1 / -1; }
+.share-dialog .share-wide { grid-column: 1 / -1; }
 
 /* Paired buttons on narrow phones: grow taller instead of cutting off text
    (e.g. "Create a free account" in a half-width button) */

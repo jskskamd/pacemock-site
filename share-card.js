@@ -155,16 +155,20 @@
       box.className = "confirm share-dialog";
       box.innerHTML = `
         <h2>Share your score</h2>
-        <p>Save the picture and post it to your story or a chat. The link brings your friends to the free mock.</p>
+        <p>Send it to friends, or download the picture for your story.</p>
         <img alt="Your Pacemock score card" id="share-image">
         <div class="confirm-actions">
-          <a class="next" id="share-download" download="pacemock-score.png">Download image</a>
+          <a class="next share-wide" id="share-download" download="pacemock-score.png">Download image</a>
+          <a class="previous share-app" id="share-telegram" target="_blank" rel="noopener">Telegram</a>
+          <a class="previous share-app" id="share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
           <button class="previous" id="share-copy" type="button">Copy link</button>
-          <button class="previous share-close" id="share-close" type="button">Close</button>
+          <button class="previous" id="share-close" type="button">Close</button>
         </div>`;
       document.body.append(box);
       box.querySelector("#share-close").addEventListener("click", () => box.close());
       box.querySelector("#share-download").addEventListener("click", () => window.pmTrack?.("share_card", { method: "download" }));
+      box.querySelector("#share-telegram").addEventListener("click", () => window.pmTrack?.("share_card", { method: "telegram" }));
+      box.querySelector("#share-whatsapp").addEventListener("click", () => window.pmTrack?.("share_card", { method: "whatsapp" }));
       box.querySelector("#share-copy").addEventListener("click", async (e) => {
         try {
           await navigator.clipboard.writeText(SHARE_TEXT);
@@ -176,31 +180,62 @@
         setTimeout(() => { e.target.textContent = "Copy link"; }, 2000);
       });
     }
+    const score = prepared && prepared.data ? `Мой результат на пробном NUET: ${prepared.data.score}/${prepared.data.outOf}. Попробуй бесплатно 👉` : "Попробуй бесплатный пробный NUET 👉";
+    box.querySelector("#share-telegram").href = `https://t.me/share/url?url=${encodeURIComponent(LINK)}&text=${encodeURIComponent(score)}`;
+    box.querySelector("#share-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(`${score} ${LINK}`)}`;
     box.querySelector("#share-image").src = url;
     box.querySelector("#share-download").href = url;
     box.showModal();
   }
 
+  // Phones only open the share sheet straight after a tap, so the card is drawn as soon as the
+  // results appear, and the tap itself only hands the finished picture to the phone.
+  let prepared = null;
+  const sameScore = (a, b) => a && b && a.score === b.score && a.title === b.title && a.used === b.used;
+
+  window.pmPrepareScore = function (data) {
+    if (prepared && sameScore(prepared.data, data)) return prepared;
+    prepared = { data, result: null };
+    prepared.promise = draw(data).then((result) => {
+      const file = new File([result.blob], "pacemock-score.png", { type: "image/png" });
+      prepared.result = { ...result, file };
+      return prepared.result;
+    });
+    return prepared;
+  };
+
+  function share(result) {
+    const { file, dataUrl } = result;
+    // Phones and tablets get their own share sheet; laptops get the dialog with Telegram, WhatsApp and download
+    const touch = matchMedia("(pointer: coarse)").matches;
+    let canShareFile = false;
+    try { canShareFile = touch && Boolean(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+    if (!canShareFile) {
+      dialog(dataUrl);
+      return;
+    }
+    // Some apps refuse a picture together with text, so a refusal falls back to the dialog
+    navigator.share({ files: [file], text: SHARE_TEXT }).then(
+      () => window.pmTrack?.("share_card", { method: "native" }),
+      (e) => { if (e.name !== "AbortError") dialog(dataUrl); },
+    );
+  }
+
   window.pmShareScore = async function (data, button) {
+    const job = window.pmPrepareScore(data);
+    if (job.result) {
+      share(job.result);
+      return;
+    }
+    // Not drawn yet (a very quick tap): wait, then show the dialog, since the tap no longer counts as one
     const label = button ? button.textContent : "";
     if (button) {
       button.disabled = true;
       button.textContent = "Making your card…";
     }
     try {
-      const { blob, dataUrl } = await draw(data);
-      const file = new File([blob], "pacemock-score.png", { type: "image/png" });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], text: SHARE_TEXT });
-          window.pmTrack?.("share_card", { method: "native" });
-        } catch (e) {
-          // Closing the share sheet is not an error
-          if (e.name !== "AbortError") dialog(dataUrl);
-        }
-      } else {
-        dialog(dataUrl);
-      }
+      const result = await job.promise;
+      dialog(result.dataUrl);
     } finally {
       if (button) {
         button.disabled = false;
@@ -208,4 +243,7 @@
       }
     }
   };
+
+  // The results may already be on screen when this script arrives
+  if (window.pmScoreData) window.pmPrepareScore(window.pmScoreData);
 })();

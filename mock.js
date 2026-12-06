@@ -350,7 +350,9 @@ function finish() {
   if (test.questions.length) animateScore(scored, outOf);
   // Students can post their score; the card links back to the free mock
   $("share-score").hidden = !test.questions.length;
-  $("share-score").onclick = () => window.pmShareScore?.({ score: scored, outOf, title: test.title, used: state.used }, $("share-score"));
+  window.pmScoreData = { score: scored, outOf, title: test.title, used: state.used };
+  if (test.questions.length) window.pmPrepareScore?.(window.pmScoreData);
+  $("share-score").onclick = () => window.pmShareScore?.(window.pmScoreData, $("share-score"));
 }
 
 function element(tag, className, text) {
