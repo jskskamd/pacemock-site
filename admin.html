@@ -12,7 +12,26 @@
     if (window.self === window.top) document.getElementById("frame-guard").remove();
     else window.top.location = window.self.location.href;
   </script>
-  <style>.payment-warning { color: #d9534a; font-weight: 600; }</style>
+  <style>
+    .payment-warning { color: #d9534a; font-weight: 600; }
+    .account-open { display: flex; align-items: flex-start; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    .account-open strong { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+    .account-open:hover strong { text-decoration-color: currentColor; }
+    .account-chevron { font-style: normal; color: var(--muted); transition: transform .15s; }
+    .account-open[aria-expanded="true"] .account-chevron { transform: rotate(90deg); }
+    tr.account-details > td { padding: 0 0 18px; }
+    .detail-box { padding: 16px; border-radius: 14px; background: rgba(47, 111, 228, .07); border: 1px solid rgba(47, 111, 228, .18); }
+    .detail-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .detail-chip { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: rgba(127, 127, 127, .08); }
+    .detail-chip span { font-size: 12px; color: var(--muted); }
+    .detail-chip strong { font-size: 16px; }
+    .detail-table { font-size: 13px; }
+    .detail-table tr.detail-quick td { opacity: .5; }
+    .detail-line { margin: 10px 0 0; font-size: 13px; }
+    .detail-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .detail-pay.approved { color: #2f9a76; }
+    .detail-pay.rejected { color: #d9534a; }
+  </style>
   <title>Admin panel · Pacemock</title>
   <link rel="icon" href="logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -104,6 +123,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="config.js?v=45"></script>
   <script src="auth.js?v=45"></script>
-  <script src="admin.js?v=46"></script>
+  <script src="admin.js?v=47"></script>
 </body>
 </html>

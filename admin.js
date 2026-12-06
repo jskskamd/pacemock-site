@@ -11,6 +11,8 @@ let canManage = false;
 let payments = [];
 let promos = [];
 let receiptUrls = {};
+const openAccounts = new Set();
+const details = new Map();
 
 setupThemeButton($("theme"));
 
@@ -317,13 +319,164 @@ async function loadPromos() {
   promoRows();
 }
 
+// ── One account's details: every finished mock with its time, and its payments ─────────
+
+function duration(ms) {
+  if (!ms && ms !== 0) return "–";
+  const s = Math.round(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (h) return `${h} h ${String(m).padStart(2, "0")} min`;
+  return m ? `${m} min ${String(s % 60).padStart(2, "0")} s` : `${s} s`;
+}
+
+const subjectOf = (mockId) => (/^crit/.test(mockId) ? "Critical Thinking" : /^math/.test(mockId) ? "Math" : mockId);
+const mockName = (a) => a.title || `${subjectOf(a.mock_id)} ${numberOf(a.mock_id) || 1}`;
+
+function detailChips(attempts) {
+  const timed = attempts.filter((a) => a.used_ms);
+  const totalMs = timed.reduce((all, a) => all + a.used_ms, 0);
+  const questions = timed.reduce((all, a) => all + (a.answered || 0), 0);
+  const best = attempts.reduce((top, a) => Math.max(top, a.score), 0);
+  const list = [
+    ["Mocks finished", attempts.length],
+    ["Total time", timed.length ? duration(totalMs) : "–"],
+    ["Average per mock", timed.length ? duration(totalMs / timed.length) : "–"],
+    ["Per answered question", questions ? duration(totalMs / questions) : "–"],
+    ["Best score", attempts.length ? `${best} / 120` : "–"],
+    ["Last mock", attempts.length ? dateTime(attempts[0].finished_at) : "–"],
+  ];
+  const box = element("div", "detail-chips");
+  box.append(...list.map(([label, value]) => {
+    const chip = element("div", "detail-chip");
+    chip.append(element("span", "", label), element("strong", "", String(value)));
+    return chip;
+  }));
+  return box;
+}
+
+function attemptTable(attempts) {
+  const wrap = element("div", "table-scroll");
+  const table = element("table", "attempts detail-table");
+  const head = document.createElement("tr");
+  head.append(...["Finished", "Mock", "Score", "Answered", "Correct", "Time used", "Per question"].map((t) => element("th", "", t)));
+  const thead = document.createElement("thead");
+  thead.append(head);
+  const body = document.createElement("tbody");
+  body.append(...attempts.map((a) => {
+    const row = document.createElement("tr");
+    const total = a.total || 30;
+    row.append(
+      element("td", "", dateTime(a.finished_at)),
+      element("td", "", mockName(a)),
+      element("td", "", `${a.score} / 120`),
+      element("td", "", a.answered == null ? "–" : `${a.answered} of ${total}`),
+      element("td", "", a.correct == null ? "–" : `${a.correct} of ${total}`),
+      element("td", "", duration(a.used_ms)),
+      element("td", "", a.used_ms && a.answered ? duration(a.used_ms / a.answered) : "–"),
+    );
+    // Finished within 3 minutes: probably opened and closed, not a real try
+    if (a.used_ms != null && a.used_ms < 180000) row.className = "detail-quick";
+    return row;
+  }));
+  table.append(thead, body);
+  wrap.append(table);
+  return wrap;
+}
+
+// The weakest topics over all mocks, with at least 2 questions seen
+function weakTopics(attempts) {
+  const topics = {};
+  for (const a of attempts) {
+    for (const [name, pair] of Object.entries(a.topics || {})) {
+      const [right, count] = pair;
+      topics[name] = topics[name] || [0, 0];
+      topics[name][0] += right;
+      topics[name][1] += count;
+    }
+  }
+  const list = Object.entries(topics).filter(([, [, count]]) => count >= 2)
+    .sort((x, y) => x[1][0] / x[1][1] - y[1][0] / y[1][1]).slice(0, 4);
+  if (!list.length) return null;
+  return element("p", "detail-line", `Weakest topics: ${list.map(([name, [right, count]]) => `${name} ${Math.round((right / count) * 100)}%`).join(" · ")}`);
+}
+
+function paymentLines(list) {
+  if (!list.length) return element("p", "detail-line", "Payments: none.");
+  const box = element("div", "detail-line");
+  box.append(element("span", "", "Payments: "));
+  box.append(...list.map((p, i) => element("span", `detail-pay ${p.status}`,
+    `${i ? " · " : ""}${p.mock_title || p.mock_id} ${STATUS[p.status] ? STATUS[p.status].toLowerCase() : "waiting"} ${shortDate(p.created_at)}${p.promo_code ? ` (${p.promo_code}, −${p.discount}%)` : ""}`)));
+  return box;
+}
+
+function detailContent(user) {
+  const data = details.get(user.id);
+  const box = element("div", "detail-box");
+  if (!data) {
+    box.append(element("p", "detail-line", "Loading…"));
+  } else if (data.error) {
+    box.append(element("p", "detail-line", `Details couldn't load: ${data.error}`));
+  } else {
+    box.append(detailChips(data.attempts));
+    if (data.attempts.length) {
+      box.append(attemptTable(data.attempts));
+      if (data.attempts.some((a) => a.used_ms != null && a.used_ms < 180000)) {
+        box.append(element("p", "detail-hint", "Faded rows were finished in under 3 minutes, so they were probably opened and closed, not really tried."));
+      }
+    } else {
+      box.append(element("p", "detail-line", "No finished mocks yet."));
+    }
+    const weak = weakTopics(data.attempts);
+    if (weak) box.append(weak);
+    box.append(paymentLines(data.payments));
+  }
+  return box;
+}
+
+function detailRow(user) {
+  const row = element("tr", "account-details");
+  const cell = element("td");
+  cell.colSpan = 3 + bundles.length;
+  cell.id = `details-${user.id}`;
+  cell.append(detailContent(user));
+  row.append(cell);
+  return row;
+}
+
+async function loadDetails(user) {
+  const { data, error } = await db.rpc("admin_account_details", { target: user.id });
+  details.set(user.id, error ? { error: /function/i.test(error.message) ? "run admin-account-details.sql in Supabase first" : error.message } : data);
+  const cell = document.getElementById(`details-${user.id}`);
+  if (cell) cell.replaceChildren(detailContent(user));
+}
+
+function toggleDetails(user) {
+  if (openAccounts.has(user.id)) openAccounts.delete(user.id);
+  else {
+    openAccounts.add(user.id);
+    if (!details.has(user.id) || details.get(user.id).error) {
+      details.delete(user.id);
+      loadDetails(user);
+    }
+  }
+  rows();
+}
+
 function rows() {
   const search = $("search").value.trim().toLowerCase();
   const shown = users.filter((u) => u.email.toLowerCase().includes(search));
   $("admin-rows").replaceChildren(...shown.map((user) => {
     const row = document.createElement("tr");
     const who = element("td", "admin-who");
-    who.append(element("strong", "", user.email));
+    const open = element("button", "account-open");
+    open.type = "button";
+    open.setAttribute("aria-expanded", String(openAccounts.has(user.id)));
+    open.setAttribute("aria-controls", `details-${user.id}`);
+    open.title = "Show this account's mocks, time and payments";
+    open.append(element("strong", "", user.email), element("i", "account-chevron", "›"));
+    open.addEventListener("click", () => toggleDetails(user));
+    who.append(open);
     who.append(element("span", "", `${user.verified ? "Verified" : "Not verified"} · joined ${shortDate(user.created_at)} · last login ${shortDate(user.last_sign_in_at)}`));
     row.append(who, element("td", "", user.finished ? `${user.finished} · avg ${user.average}` : "–"));
     for (const bundle of bundles) {
@@ -331,8 +484,8 @@ function rows() {
     }
     // Only the owner can change admins, and the owner's own switch stays on
     row.append(toggle(user.admin, !canManage || !user.verified || user.owner, `${user.email} is an admin`, (box) => setAdmin(user, box)));
-    return row;
-  }));
+    return openAccounts.has(user.id) ? [row, detailRow(user)] : [row];
+  }).flat());
   if (!shown.length) {
     const row = document.createElement("tr");
     const cell = element("td", "", "No accounts match.");
