@@ -97,7 +97,37 @@ function claimSignedOutTest() {
   }
 }
 
-const claimed = claimSignedOutTest();
+// The sign-up link carries the finished test as well, because the email often opens in another
+// browser (Gmail opens Chrome, while the test was taken inside Telegram or Instagram).
+// Written as the paper's version, one letter per question (a = A, - = unanswered) and the seconds used.
+function packResult() {
+  const picks = Array.from({ length: total }, (_, i) => (i in state.answers ? "abcdefgh"[state.answers[i]] : "-")).join("");
+  return `${test.version || 0}_${picks}_${Math.round((state.used || 0) / 1000).toString(36)}`;
+}
+
+function claimFromLink() {
+  const packed = new URLSearchParams(location.search).get("r");
+  if (!packed) return false;
+  // Out of the address bar, so a refresh or a copied link doesn't bring it back
+  const url = new URL(location.href);
+  url.searchParams.delete("r");
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
+  if (!window.accountId) return false;
+  const match = /^(\d+)_([a-h-]+)_([0-9a-z]+)$/.exec(packed);
+  if (!match || Number(match[1]) !== (test.version || 0) || match[2].length !== total) return false;
+  try {
+    if (localStorage.getItem(storeKey)) return false;
+    const answers = {};
+    [...match[2]].forEach((letter, i) => { if (letter !== "-") answers[i] = "abcdefgh".indexOf(letter); });
+    const used = Math.min(test.minutes * 60000, parseInt(match[3], 36) * 1000);
+    localStorage.setItem(storeKey, JSON.stringify({ current: 0, answers, marked: {}, finished: true, used }));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+const claimed = claimSignedOutTest() || claimFromLink();
 let state = loadState(); // saved on every change, so a refresh picks up where it stopped
 let timer;
 let lastLeft;
@@ -312,7 +342,7 @@ function finish() {
 
   // Signed out, the results wait behind a free account; after signing in they come back here
   if (!window.accountId && test.questions.length) {
-    const back = encodeURIComponent(`mock.html?subject=${subject}`);
+    const back = encodeURIComponent(`mock.html?subject=${subject}&r=${packResult()}`);
     $("gate-register").href = `login.html?mode=register&next=${back}`;
     $("gate-login").href = `login.html?next=${back}`;
     $("results-subject").textContent = test.title;
