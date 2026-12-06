@@ -1039,6 +1039,12 @@ button.subject-mock { border: 0; font: inherit; text-align: left; cursor: pointe
 
 .auth-title { margin: 22px 0 18px; font-size: 28px; }
 
+.auth-context { margin: -8px 0 18px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+
+.auth-context b { color: var(--text); font-weight: 600; }
+
+.auth-hint { font-size: 13px; font-weight: 400; }
+
 .auth-form { display: grid; gap: 14px; }
 
 .auth-form label { display: grid; gap: 6px; color: var(--muted); font-size: 14px; font-weight: 500; }

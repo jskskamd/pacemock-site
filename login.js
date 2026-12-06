@@ -11,7 +11,10 @@ const pageUrl = (name) => new URL(name, location.href).href;
 // After logging in or verifying, go back to a finished mock if one sent you here, otherwise home
 const next = new URLSearchParams(location.search).get("next") || "";
 // A test finished while signed out rides along as r=…, so it survives the email opening in another browser
-const afterLogin = /^mock\.html\?subject=[a-z0-9]+(&r=\d+_[a-h-]+_[0-9a-z]+)?$/.test(next) ? next : "index.html";
+const afterLogin = /^mock\.html\?subject=[a-z0-9]+(&r=\d+_[a-h-]+_[0-9a-z]+)?$/.test(next) || next === "account.html" ? next : "index.html";
+// Sent here from a finished mock: the free mocks have names, a paid one is "your mock"
+const finishedMock = { math: "Math Mock 1", crit: "Critical Thinking Mock 1" }[(/^mock\.html\?subject=([a-z0-9]+)&r=/.exec(next) || [])[1]]
+  || (/&r=/.test(next) ? "mock" : "");
 let mode = "login";
 let pendingEmail = "";
 
@@ -34,7 +37,21 @@ function setMode(next) {
   $("password-field").hidden = mode === "forgot";
   $("password").required = mode !== "forgot";
   $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
+  $("password-hint").hidden = mode !== "register" && mode !== "reset";
+  showContext();
   say("");
+}
+
+// Tells a student who just finished a mock that it's kept, and that the account is free
+function showContext() {
+  const box = $("context");
+  box.hidden = !finishedMock || (mode !== "register" && mode !== "login");
+  if (box.hidden) return;
+  const name = document.createElement("b");
+  name.textContent = finishedMock === "mock" ? "Your mock" : `Your ${finishedMock}`;
+  box.replaceChildren(name, mode === "register"
+    ? " is saved. Create a free account to see your score and the worked solutions."
+    : " is saved. Log in to see your score and the worked solutions.");
 }
 
 function askToVerify(email, text) {
