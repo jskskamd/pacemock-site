@@ -2,7 +2,7 @@
 <html lang="en" class="no-copy">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://tjwihtzuqxwjcgsfmxfe.supabase.co wss://tjwihtzuqxwjcgsfmxfe.supabase.co; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://tjwihtzuqxwjcgsfmxfe.supabase.co wss://tjwihtzuqxwjcgsfmxfe.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free NUET Mock Test 2027 · Math &amp; Critical Thinking | Pacemock</title>
   <meta name="description" content="Free NUET mock test made by NU students: 30 questions, 60-minute timer, Math and Critical Thinking, instant scores and worked solutions.">
@@ -23,8 +23,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="winter.css?v=49">
+  <link rel="stylesheet" href="winter.css?v=50">
   <script src="theme.js?v=45"></script>
+  <script src="analytics.js?v=1"></script>
 </head>
 <body>
   <a class="skip" href="#hero">Skip to content</a>
@@ -372,6 +373,7 @@
         </label>
         <p class="nuet-when" id="nuet-when">Sunday, 7 February 2027</p>
         <div class="nuet-sessions" id="nuet-sessions" role="radiogroup" aria-label="Exam date" hidden></div>
+        <a class="nuet-all" href="nuet-2027">All NUET 2027 dates and cities →</a>
       </div>
       <div class="clock nuet-clock" role="timer" aria-live="off" aria-labelledby="nuet-title">
         <div><b id="nt-d">00</b><span>days</span></div>
@@ -461,7 +463,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="config.js?v=45"></script>
   <script src="auth.js?v=45"></script>
-  <script src="pay.js?v=45"></script>
+  <script src="pay.js?v=47"></script>
   <script>
     const hero = document.getElementById("hero");
     const startButton = document.getElementById("start-mock");

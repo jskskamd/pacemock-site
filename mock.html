@@ -2,7 +2,7 @@
 <html lang="en" class="no-copy">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://tjwihtzuqxwjcgsfmxfe.supabase.co wss://tjwihtzuqxwjcgsfmxfe.supabase.co; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data:; connect-src https://tjwihtzuqxwjcgsfmxfe.supabase.co wss://tjwihtzuqxwjcgsfmxfe.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Mock test · Pacemock</title>
@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="mock.css?v=46">
   <link rel="stylesheet" href="winter-exam.css?v=47">
   <script src="theme.js?v=45"></script>
+  <script src="analytics.js?v=1"></script>
 </head>
 <body class="exam-page">
 
@@ -177,7 +178,7 @@
         TESTS[id] = data;
       }
       const script = document.createElement("script");
-      script.src = "mock.js?v=45";
+      script.src = "mock.js?v=47";
       document.body.append(script);
     })();
   </script>

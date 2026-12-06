@@ -302,6 +302,10 @@ function finish() {
     state.used = Math.min(test.minutes * 60000, test.minutes * 60000 - (state.endsAt - Date.now()));
     save();
     saveAttempt(scored);
+    window.pmTrack?.("mock_finish", {
+      subject, score: scored, answered: answeredCount(),
+      minutes_used: Math.round(state.used / 60000), signed_in: Boolean(window.accountId),
+    });
   } else if (claimed) {
     saveAttempt(scored);
   }
@@ -313,6 +317,7 @@ function finish() {
     $("gate-login").href = `login.html?next=${back}`;
     $("results-subject").textContent = test.title;
     $("results-gate").hidden = false;
+    window.pmTrack?.("results_gate_shown", { subject });
     $("stats").hidden = true;
     $("results-actions").hidden = true;
     $("intro").hidden = true;
@@ -512,6 +517,7 @@ $("keep-going").addEventListener("click", () => $("confirm").close());
 $("confirm-finish").addEventListener("click", finish);
 $("begin").addEventListener("click", () => {
   state.endsAt = Date.now() + test.minutes * 60000;
+  window.pmTrack?.("mock_start", { subject });
   runExam();
 });
 
