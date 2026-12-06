@@ -348,6 +348,9 @@ function finish() {
   $("exam").hidden = true;
   $("results").hidden = false;
   if (test.questions.length) animateScore(scored, outOf);
+  // Students can post their score; the card links back to the free mock
+  $("share-score").hidden = !test.questions.length;
+  $("share-score").onclick = () => window.pmShareScore?.({ score: scored, outOf, title: test.title, used: state.used }, $("share-score"));
 }
 
 function element(tag, className, text) {
