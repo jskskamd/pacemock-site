@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=46">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=1"></script>
 </head>
@@ -53,14 +53,22 @@
       <button class="me-logout" id="logout" type="button">Log out</button>
     </section>
 
+    <section class="panel next-step" id="next-step" aria-label="Your next step" hidden></section>
+
     <p class="stats-message" id="message">Loading your results…</p>
 
     <div id="stats-body" hidden>
       <div class="tiles" id="tiles"></div>
 
       <section class="panel">
+        <h2>Your NUET sections</h2>
+        <p class="panel-note">NUET scores Math and Critical Thinking separately, each out of 120. Set a target for each to see how far you are.</p>
+        <div class="sections" id="sections"></div>
+      </section>
+
+      <section class="panel">
         <h2>Scores over time</h2>
-        <p class="panel-note">Every finished mock, oldest on the left, out of 120.</p>
+        <p class="panel-note">Every finished mock, oldest on the left, out of 120. <span class="legend legend-math">Math</span> <span class="legend legend-crit">Critical Thinking</span></p>
         <div class="columns" id="timeline"></div>
       </section>
 
@@ -100,6 +108,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="config.js?v=45"></script>
   <script src="auth.js?v=45"></script>
-  <script src="account.js?v=45"></script>
+  <script src="account.js?v=46"></script>
 </body>
 </html>
