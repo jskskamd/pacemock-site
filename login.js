@@ -10,7 +10,8 @@ const MODES = {
 const pageUrl = (name) => new URL(name, location.href).href;
 // After logging in or verifying, go back to a finished mock if one sent you here, otherwise home
 const next = new URLSearchParams(location.search).get("next") || "";
-const afterLogin = /^mock\.html\?subject=[a-z0-9]+$/.test(next) ? next : "index.html";
+// A test finished while signed out rides along as r=…, so it survives the email opening in another browser
+const afterLogin = /^mock\.html\?subject=[a-z0-9]+(&r=\d+_[a-h-]+_[0-9a-z]+)?$/.test(next) ? next : "index.html";
 let mode = "login";
 let pendingEmail = "";
 

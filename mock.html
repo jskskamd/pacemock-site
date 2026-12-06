@@ -164,6 +164,9 @@
     // the database, which only hands it to accounts with access.
     (async () => {
       const id = new URLSearchParams(location.search).get("subject");
+      // Arriving from the email link, the sign-in is still in the address and is saved a moment later,
+      // so wait for it; otherwise the page would still think the student is signed out
+      if (db && /access_token=|[?&]code=/.test(location.hash + location.search)) await db.auth.getSession();
       window.accountId = savedAccountId();
       if (id && !Object.hasOwn(TESTS, id)) {
         const { data } = db
@@ -179,7 +182,7 @@
         TESTS[id] = data;
       }
       const script = document.createElement("script");
-      script.src = "mock.js?v=49";
+      script.src = "mock.js?v=50";
       document.body.append(script);
     })();
   </script>
