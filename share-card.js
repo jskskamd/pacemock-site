@@ -155,16 +155,20 @@
       box.className = "confirm share-dialog";
       box.innerHTML = `
         <h2>Share your score</h2>
-        <p>Save the picture and post it to your story or a chat. On a phone, press and hold the picture to save it.</p>
+        <p>Send it to friends, or download the picture for your story.</p>
         <img alt="Your Pacemock score card" id="share-image">
         <div class="confirm-actions">
-          <a class="next" id="share-download" download="pacemock-score.png">Download image</a>
+          <a class="next share-wide" id="share-download" download="pacemock-score.png">Download image</a>
+          <a class="previous share-app" id="share-telegram" target="_blank" rel="noopener">Telegram</a>
+          <a class="previous share-app" id="share-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
           <button class="previous" id="share-copy" type="button">Copy link</button>
-          <button class="previous share-close" id="share-close" type="button">Close</button>
+          <button class="previous" id="share-close" type="button">Close</button>
         </div>`;
       document.body.append(box);
       box.querySelector("#share-close").addEventListener("click", () => box.close());
       box.querySelector("#share-download").addEventListener("click", () => window.pmTrack?.("share_card", { method: "download" }));
+      box.querySelector("#share-telegram").addEventListener("click", () => window.pmTrack?.("share_card", { method: "telegram" }));
+      box.querySelector("#share-whatsapp").addEventListener("click", () => window.pmTrack?.("share_card", { method: "whatsapp" }));
       box.querySelector("#share-copy").addEventListener("click", async (e) => {
         try {
           await navigator.clipboard.writeText(SHARE_TEXT);
@@ -176,6 +180,9 @@
         setTimeout(() => { e.target.textContent = "Copy link"; }, 2000);
       });
     }
+    const score = prepared && prepared.data ? `Мой результат на пробном NUET: ${prepared.data.score}/${prepared.data.outOf}. Попробуй бесплатно 👉` : "Попробуй бесплатный пробный NUET 👉";
+    box.querySelector("#share-telegram").href = `https://t.me/share/url?url=${encodeURIComponent(LINK)}&text=${encodeURIComponent(score)}`;
+    box.querySelector("#share-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(`${score} ${LINK}`)}`;
     box.querySelector("#share-image").src = url;
     box.querySelector("#share-download").href = url;
     box.showModal();
@@ -199,8 +206,10 @@
 
   function share(result) {
     const { file, dataUrl } = result;
+    // Phones and tablets get their own share sheet; laptops get the dialog with Telegram, WhatsApp and download
+    const touch = matchMedia("(pointer: coarse)").matches;
     let canShareFile = false;
-    try { canShareFile = Boolean(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+    try { canShareFile = touch && Boolean(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
     if (!canShareFile) {
       dialog(dataUrl);
       return;
