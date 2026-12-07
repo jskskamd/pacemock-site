@@ -383,7 +383,32 @@ function finish() {
   window.pmScoreData = { score: scored, outOf, title: test.title, used: state.used };
   if (test.questions.length) window.pmPrepareScore?.(window.pmScoreData);
   $("share-score").onclick = () => window.pmShareScore?.(window.pmScoreData, $("share-score"));
+  showNextMock();
 }
+
+// After a mock, point to the next one: start it if this account has it, otherwise its payment on the home page
+const NEXT_MOCK = {
+  math: { id: "math2", number: 2, text: "30 new Math and 30 new Critical Thinking questions, with worked solutions and your accuracy by topic. One payment opens both." },
+  crit: { id: "crit2", number: 2, text: "30 new Critical Thinking and 30 new Math questions, with worked solutions and your accuracy by topic. One payment opens both." },
+  math2: { id: "math3", number: 3, text: "30 new Math questions, with worked solutions and your accuracy by topic." },
+};
+
+async function showNextMock() {
+  const next = NEXT_MOCK[subject];
+  if (!next || !db || !window.accountId) return;
+  // The database only returns a paid mock to accounts that have it
+  const { data } = await db.from("mocks").select("id").eq("id", next.id).maybeSingle();
+  const owned = Boolean(data);
+  $("next-mock-title").textContent = `Mock ${next.number}`;
+  $("next-mock-text").textContent = owned ? `It's unlocked on your account. ${next.text.replace(/ One payment opens both\.$/, "")}` : next.text;
+  $("next-mock-go").textContent = owned ? `Start Mock ${next.number}` : `Get Mock ${next.number} · ${tengeText(PAYMENT.price)}`;
+  $("next-mock-go").href = owned ? `mock.html?subject=${next.id}` : `index.html?pay=${next.number}`;
+  $("next-mock-go").onclick = () => window.pmTrack?.("next_mock_click", { from: subject, to: next.id, owned });
+  $("next-mock").hidden = false;
+  window.pmTrack?.("next_mock_shown", { from: subject, to: next.id, owned });
+}
+
+const tengeText = (amount) => `${amount.toLocaleString("ru-RU")} ₸`;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);

@@ -23,7 +23,7 @@ Then open http://localhost:8000/. Local logins use the live Supabase project, so
 
 ## Payments
 
-An exclusive mock costs 1 290 ₸. Buyers transfer it by Kaspi and send the name their Kaspi account shows from the mock's payment window, which gives them 5 minutes (`PAY_MINUTES` in `pay.js`). The price, phone number and recipient are in `PAYMENT` in `config.js`.
+An exclusive mock costs 1 290 ₸. Buyers transfer it by Kaspi and send the name their Kaspi account shows from the mock's payment window. `index.html?pay=2` opens the payment for Mock 2 directly; the results page and the account page link there. The price, phone number and recipient are in `PAYMENT` in `config.js`.
 
 1. Run `supabase/payments.sql`, then `supabase/admin-payments.sql`, then `supabase/promo-codes.sql`, once in the Supabase SQL Editor.
 2. New payments show under Payments in the admin panel (`admin.html`), with the buyer's email, the mock and their Kaspi name.
