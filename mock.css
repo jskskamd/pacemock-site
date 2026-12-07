@@ -601,7 +601,7 @@ sup { font-size: 0.72em; line-height: 0; }
 .survey legend, .survey-field > span { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; }
 .survey .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 2px; }
-.stars label { position: relative; cursor: pointer; font-size: 32px; line-height: 1; color: var(--bar-line); transition: color .15s; }
+.stars label { position: relative; cursor: pointer; font-size: 32px; line-height: 1; color: var(--mark-tail); transition: color .15s; }
 .stars input, .chips input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 /* The row is reversed, so a star and every label after it in the markup are the stars to its left */
 .stars:not(:hover) label:has(input:checked), .stars:not(:hover) label:has(input:checked) ~ label,
@@ -618,3 +618,11 @@ sup { font-size: 0.72em; line-height: 0; }
 .survey-error { margin: 0 0 12px; font-size: 14px; color: #d64545; }
 .survey .next { width: 100%; }
 .survey-thanks { margin: 24px 0 0; padding: 16px; border-radius: 16px; background: var(--chosen); color: var(--text); font-weight: 600; }
+
+/* The same stars right under the score, so the survey is seen without scrolling; a tap opens the full survey */
+.survey-peek { display: inline-flex; align-items: center; gap: 10px; margin: -8px 0 24px; padding: 6px 8px 6px 16px; border: 1px solid var(--bar-line); border-radius: 999px; background: var(--bar); }
+.survey-peek > span { font-size: 14px; font-weight: 600; }
+.peek-stars button { padding: 0 2px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--mark-tail); cursor: pointer; transition: color .15s, transform .15s; }
+.peek-stars button:hover, .peek-stars button:hover ~ button { color: #f2b544; }
+.peek-stars button:hover { transform: scale(1.15); }
+.peek-stars button:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; border-radius: 4px; }

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=45">
-  <link rel="stylesheet" href="mock.css?v=51">
+  <link rel="stylesheet" href="mock.css?v=52">
   <link rel="stylesheet" href="winter-exam.css?v=47">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=2"></script>
@@ -108,6 +108,16 @@
     </div>
     <h1>Test finished</h1>
     <p class="results-subject" id="results-subject"></p>
+    <div class="survey-peek" id="survey-peek" hidden>
+      <span>Rate this mock</span>
+      <div class="stars peek-stars">
+        <button type="button" data-rate="5" aria-label="5 of 5">★</button>
+        <button type="button" data-rate="4" aria-label="4 of 5">★</button>
+        <button type="button" data-rate="3" aria-label="3 of 5">★</button>
+        <button type="button" data-rate="2" aria-label="2 of 5">★</button>
+        <button type="button" data-rate="1" aria-label="1 of 5">★</button>
+      </div>
+    </div>
     <div class="results-gate" id="results-gate" hidden>
       <p>Create a free account to see your score, your answers and the worked solutions. Your answers are kept on this device until you do.</p>
       <div class="confirm-actions">
@@ -225,7 +235,7 @@
         TESTS[id] = data;
       }
       const script = document.createElement("script");
-      script.src = "mock.js?v=52";
+      script.src = "mock.js?v=53";
       document.body.append(script);
     })();
   </script>

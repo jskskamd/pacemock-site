@@ -421,6 +421,15 @@ function setupSurvey(score) {
     return;
   }
   form.hidden = false;
+  // Stars under the score: a tap picks that rating in the survey and scrolls down to the rest of it
+  const peek = $("survey-peek");
+  peek.hidden = false;
+  peek.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
+    form.querySelector(`input[name="rating"][value="${button.dataset.rate}"]`).checked = true;
+    peek.hidden = true;
+    window.pmTrack?.("survey_peek_click", { subject, rating: Number(button.dataset.rate) });
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }));
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const data = new FormData(form);
@@ -458,6 +467,7 @@ function setupSurvey(score) {
       flagged: Boolean(answer.unclear), commented: Boolean(answer.comment),
     });
     form.hidden = true;
+    $("survey-peek").hidden = true;
     $("survey-thanks").hidden = false;
   });
 }
