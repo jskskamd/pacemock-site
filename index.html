@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="winter.css?v=52">
+  <link rel="stylesheet" href="winter.css?v=53">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=1"></script>
 </head>
@@ -55,6 +55,9 @@
         <span class="brand-name">Pacemock</span>
       </a>
       <div class="top-right">
+        <a class="giveaway-top" id="giveaway-top" href="#giveaway" hidden>
+          <span aria-hidden="true">🎁</span><span class="giveaway-top-long">Giveaway: mock for 129 ₸</span><span class="giveaway-top-short">Giveaway</span>
+        </a>
         <a class="channel" href="https://t.me/Pacemock" target="_blank" rel="noopener" aria-label="Telegram channel @Pacemock">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#2aa3e0"/><path d="M5.6 11.7l10.5-4.1c.5-.2 1 .1.8.9l-1.8 8.4c-.1.6-.5.7-1 .5l-2.8-2.1-1.4 1.3c-.1.2-.3.3-.6.3l.2-2.8 5.2-4.7c.2-.2 0-.3-.3-.1l-6.4 4-2.7-.9c-.6-.2-.6-.6.3-.7z" fill="#fff"/></svg>
           <span>@Pacemock</span>
@@ -75,15 +78,6 @@
     </div>
   </header>
 
-  <!-- Giveaway strip: shown until the end of 31 Dec (Astana time), or until closed -->
-  <aside class="giveaway wrap" id="giveaway" aria-label="Mock giveaway" hidden>
-    <div class="giveaway-inner">
-      <span class="giveaway-gift" aria-hidden="true">🎁</span>
-      <p class="giveaway-text"><b>Mock Giveaway:</b> next mock for <b class="giveaway-price">129 ₸</b> <s>1 290 ₸</s>. Repost our post to your Telegram and Instagram stories to get a code. <span class="giveaway-until">Until 31 December.</span></p>
-      <a class="giveaway-link" href="https://t.me/Pacemock" target="_blank" rel="noopener">How to join <span aria-hidden="true">→</span></a>
-      <button class="giveaway-close" id="giveaway-close" type="button" aria-label="Hide the giveaway">×</button>
-    </div>
-  </aside>
 
   <main class="stage wrap">
     <section class="card" id="hero" tabindex="-1">
@@ -355,6 +349,20 @@
     </section>
 
     <!-- New Year countdown band -->
+    <!-- Mock giveaway: shown until the end of 31 Dec, Astana time -->
+    <section class="giveaway" id="giveaway" aria-labelledby="giveaway-title" hidden>
+      <div class="giveaway-text">
+        <p class="countdown-kicker"><span aria-hidden="true">🎁</span> Mock Giveaway · until 31 December</p>
+        <h2 id="giveaway-title">Next mock for <span class="giveaway-price">129 ₸</span> <s>1 290 ₸</s></h2>
+        <ol class="giveaway-steps">
+          <li><b>1</b><span>Repost our post to your Telegram and Instagram stories</span></li>
+          <li><b>2</b><span>Send both screenshots to <a href="https://t.me/pacemock_admin" target="_blank" rel="noopener">@pacemock_admin</a> with your Pacemock email</span></li>
+          <li><b>3</b><span>Get a personal code for 90% off Mock 2 or Mock 3</span></li>
+        </ol>
+      </div>
+      <a class="giveaway-cta" href="https://t.me/Pacemock" target="_blank" rel="noopener">Open the post on Telegram <span aria-hidden="true">→</span></a>
+    </section>
+
     <section class="countdown" id="countdown" aria-labelledby="countdown-title">
       <div class="countdown-copy">
         <p class="countdown-kicker">Countdown to <em>2027</em> · Astana time</p>
@@ -775,17 +783,16 @@
 
 
   <script>
-    // Giveaway strip: ends 1 Jan 2027 00:00 Astana time (UTC+5)
+    // Mock giveaway: the top-bar button and the section, until 1 Jan 2027 00:00 Astana time (UTC+5)
     (() => {
-      const strip = document.getElementById("giveaway");
-      const key = "pm-giveaway-closed";
-      let closed = false;
-      try { closed = localStorage.getItem(key) === "1"; } catch (e) {}
-      if (closed || Date.now() >= Date.parse("2027-01-01T00:00:00+05:00")) return;
-      strip.hidden = false;
-      document.getElementById("giveaway-close").addEventListener("click", () => {
-        strip.hidden = true;
-        try { localStorage.setItem(key, "1"); } catch (e) {}
+      if (Date.now() >= Date.parse("2027-01-01T00:00:00+05:00")) return;
+      const top = document.getElementById("giveaway-top");
+      document.getElementById("giveaway").hidden = false;
+      top.hidden = false;
+      document.querySelector(".top-right .channel").hidden = true;
+      top.addEventListener("click", (e) => {
+        e.preventDefault();
+        document.getElementById("giveaway").scrollIntoView({ behavior: "smooth", block: "center" });
       });
     })();
   </script>
