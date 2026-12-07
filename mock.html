@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=45">
-  <link rel="stylesheet" href="mock.css?v=50">
+  <link rel="stylesheet" href="mock.css?v=52">
   <link rel="stylesheet" href="winter-exam.css?v=47">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=2"></script>
@@ -108,6 +108,16 @@
     </div>
     <h1>Test finished</h1>
     <p class="results-subject" id="results-subject"></p>
+    <div class="survey-peek" id="survey-peek" hidden>
+      <span>Rate this mock</span>
+      <div class="stars peek-stars">
+        <button type="button" data-rate="5" aria-label="5 of 5">★</button>
+        <button type="button" data-rate="4" aria-label="4 of 5">★</button>
+        <button type="button" data-rate="3" aria-label="3 of 5">★</button>
+        <button type="button" data-rate="2" aria-label="2 of 5">★</button>
+        <button type="button" data-rate="1" aria-label="1 of 5">★</button>
+      </div>
+    </div>
     <div class="results-gate" id="results-gate" hidden>
       <p>Create a free account to see your score, your answers and the worked solutions. Your answers are kept on this device until you do.</p>
       <div class="confirm-actions">
@@ -129,6 +139,40 @@
       <button class="next" id="show-review" type="button">See solutions</button>
       <button class="previous share-score" id="share-score" type="button" hidden>Share my score</button>
     </div>
+    <form class="survey" id="survey" hidden>
+      <h2>How was this mock?</h2>
+      <p class="survey-note">Four quick questions. Your answers help us fix and improve the questions.</p>
+      <fieldset class="survey-stars">
+        <legend>Overall rating</legend>
+        <div class="stars" id="survey-stars">
+          <label><input type="radio" name="rating" value="5" required><span aria-hidden="true">★</span><span class="sr">5 of 5</span></label>
+          <label><input type="radio" name="rating" value="4"><span aria-hidden="true">★</span><span class="sr">4 of 5</span></label>
+          <label><input type="radio" name="rating" value="3"><span aria-hidden="true">★</span><span class="sr">3 of 5</span></label>
+          <label><input type="radio" name="rating" value="2"><span aria-hidden="true">★</span><span class="sr">2 of 5</span></label>
+          <label><input type="radio" name="rating" value="1"><span aria-hidden="true">★</span><span class="sr">1 of 5</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="survey-choice">
+        <legend>Compared with the real NUET, the questions felt</legend>
+        <div class="chips">
+          <label><input type="radio" name="difficulty" value="easy"><span>Too easy</span></label>
+          <label><input type="radio" name="difficulty" value="right"><span>About right</span></label>
+          <label><input type="radio" name="difficulty" value="hard"><span>Too hard</span></label>
+          <label><input type="radio" name="difficulty" value="unsure"><span>Not sure</span></label>
+        </div>
+      </fieldset>
+      <label class="survey-field">
+        <span>Was any question unclear or wrong? Write its number</span>
+        <input name="unclear" maxlength="200" placeholder="For example: 4, 17" autocomplete="off">
+      </label>
+      <label class="survey-field">
+        <span>What should we improve?</span>
+        <textarea name="comment" maxlength="1000" rows="3" placeholder="Optional"></textarea>
+      </label>
+      <p class="survey-error" id="survey-error" hidden></p>
+      <button class="next" id="survey-send" type="submit">Send</button>
+    </form>
+    <p class="survey-thanks" id="survey-thanks" hidden>Thanks for the feedback! We read every answer.</p>
     <aside class="next-mock" id="next-mock" hidden>
       <p class="next-mock-label">Next step</p>
       <h2 id="next-mock-title"></h2>
@@ -191,7 +235,7 @@
         TESTS[id] = data;
       }
       const script = document.createElement("script");
-      script.src = "mock.js?v=51";
+      script.src = "mock.js?v=53";
       document.body.append(script);
     })();
   </script>
