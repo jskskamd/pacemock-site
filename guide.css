@@ -156,3 +156,19 @@ footer p { margin: 6px 0; }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; }
 }
+/* Russian guide pages: worked examples, second button, related links */
+.cta-alt { margin-left: 8px; background: transparent; color: inherit; border: 1px solid var(--panel-line); box-shadow: none; }
+.cta-alt:hover { background: var(--icon-hover); }
+.q-card { margin: 18px 0; padding: clamp(18px, 3vw, 24px); border: 1px solid var(--panel-line); border-radius: var(--radius); background: var(--panel); }
+.q-tag { margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--gold-text); text-transform: uppercase; }
+.q-text { margin: 0 0 10px; }
+.q-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0 4px; padding: 0; list-style: none; }
+.q-opts li { padding: 8px 12px; border-radius: 12px; background: var(--chip); max-width: none; }
+.q-opts b { margin-right: 6px; color: var(--muted); }
+#q6 .q-opts { grid-template-columns: 1fr; }
+.q-card details { border-bottom: 0; padding-bottom: 0; }
+.q-card details p { color: inherit; }
+h3 .en { font-weight: 500; color: var(--muted); }
+table.scores td:not(:first-child), table.scores th:not(:first-child) { text-align: right; white-space: nowrap; }
+.more { margin-top: 36px; color: var(--muted); }
+@media (max-width: 520px) { .cta-alt { margin-left: 0; } }
