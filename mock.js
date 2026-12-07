@@ -384,6 +384,7 @@ function finish() {
   if (test.questions.length) window.pmPrepareScore?.(window.pmScoreData);
   $("share-score").onclick = () => window.pmShareScore?.(window.pmScoreData, $("share-score"));
   showNextMock();
+  setupSurvey(scored);
 }
 
 // After a mock, point to the next one: start it if this account has it, otherwise its payment on the home page
@@ -406,6 +407,59 @@ async function showNextMock() {
   $("next-mock-go").onclick = () => window.pmTrack?.("next_mock_click", { from: subject, to: next.id, owned });
   $("next-mock").hidden = false;
   window.pmTrack?.("next_mock_shown", { from: subject, to: next.id, owned });
+}
+
+// A short survey under the results, once per account and mock; a sent answer can be changed by sending again
+const surveyKey = `pacemock-survey:${testKey}:${window.accountId || ""}`;
+
+function setupSurvey(score) {
+  const form = $("survey");
+  if (!db || !window.accountId || !test.questions.length || form.dataset.ready) return;
+  form.dataset.ready = "1";
+  if (localStorage.getItem(surveyKey)) {
+    $("survey-thanks").hidden = false;
+    return;
+  }
+  form.hidden = false;
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const rating = Number(data.get("rating"));
+    const error = $("survey-error");
+    if (!rating) {
+      error.textContent = "Pick a rating from 1 to 5 stars.";
+      error.hidden = false;
+      return;
+    }
+    const answer = {
+      mock_id: subject,
+      rating,
+      difficulty: data.get("difficulty") || null,
+      unclear: String(data.get("unclear") || "").trim().slice(0, 200) || null,
+      comment: String(data.get("comment") || "").trim().slice(0, 1000) || null,
+      score,
+      updated_at: new Date().toISOString(),
+    };
+    const send = $("survey-send");
+    send.disabled = true;
+    send.textContent = "Sending…";
+    error.hidden = true;
+    const { error: failed } = await db.from("mock_feedback").upsert(answer, { onConflict: "user_id,mock_id" });
+    if (failed) {
+      send.disabled = false;
+      send.textContent = "Send";
+      error.textContent = "Couldn't send it. Check your connection and try again.";
+      error.hidden = false;
+      return;
+    }
+    localStorage.setItem(surveyKey, "1");
+    window.pmTrack?.("survey_submit", {
+      subject, rating, difficulty: answer.difficulty || "none",
+      flagged: Boolean(answer.unclear), commented: Boolean(answer.comment),
+    });
+    form.hidden = true;
+    $("survey-thanks").hidden = false;
+  });
 }
 
 const tengeText = (amount) => `${amount.toLocaleString("ru-RU")} ₸`;
