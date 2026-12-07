@@ -331,6 +331,106 @@ async function loadPromos() {
   promoRows();
 }
 
+// ── Mock feedback: the survey students fill in under their results ─────────
+
+const BUILT_IN_TITLES = { math: "Mathematics Mock 1", crit: "Critical Thinking & PS Mock 1" };
+const DIFFICULTY = { easy: "Too easy", right: "About right", hard: "Too hard", unsure: "Not sure" };
+const mockTitle = (id) => mocks.find((m) => m.id === id)?.title || BUILT_IN_TITLES[id] || id;
+const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+
+function feedbackMessage(id, text, columns) {
+  const row = document.createElement("tr");
+  const cell = element("td", "", text);
+  cell.colSpan = columns;
+  row.append(cell);
+  $(id).replaceChildren(row);
+}
+
+// Per mock: how many answered, the average rating and how hard it felt
+function feedbackSummary(list) {
+  const byMock = new Map();
+  list.forEach((f) => {
+    if (!byMock.has(f.mock_id)) byMock.set(f.mock_id, []);
+    byMock.get(f.mock_id).push(f);
+  });
+  $("feedback-summary").replaceChildren(...[...byMock].sort(([a], [b]) => mockTitle(a).localeCompare(mockTitle(b))).map(([id, answers]) => {
+    const average = answers.reduce((all, f) => all + f.rating, 0) / answers.length;
+    const count = (kind) => `${answers.filter((f) => f.difficulty === kind).length}`;
+    const row = document.createElement("tr");
+    row.append(
+      element("td", "", mockTitle(id)),
+      element("td", "", `${answers.length}`),
+      element("td", "feedback-stars", `★ ${average.toFixed(1)}`),
+      element("td", "", count("easy")),
+      element("td", "", count("right")),
+      element("td", "", count("hard")),
+      element("td", "", count("unsure")),
+    );
+    return row;
+  }));
+}
+
+// Question numbers students typed as unclear or wrong, counted per mock, most flagged first
+function feedbackFlags(list) {
+  const byMock = new Map();
+  list.forEach((f) => {
+    const numbers = new Set((f.unclear || "").match(/[0-9]{1,3}/g) || []);
+    numbers.forEach((n) => {
+      if (!byMock.has(f.mock_id)) byMock.set(f.mock_id, new Map());
+      const counts = byMock.get(f.mock_id);
+      counts.set(Number(n), (counts.get(Number(n)) || 0) + 1);
+    });
+  });
+  if (!byMock.size) {
+    $("feedback-flags").replaceChildren(element("p", "panel-empty", "No question flagged yet."));
+    return;
+  }
+  $("feedback-flags").replaceChildren(...[...byMock].map(([id, counts]) => {
+    const line = element("p", "feedback-flag-line");
+    line.append(element("b", "", `${mockTitle(id)}: `));
+    [...counts].sort((a, b) => b[1] - a[1] || a[0] - b[0]).forEach(([n, times]) => {
+      line.append(element("span", "feedback-chip", times > 1 ? `Q${n} × ${times}` : `Q${n}`));
+    });
+    return line;
+  }));
+}
+
+function feedbackRows(list) {
+  $("feedback-rows").replaceChildren(...list.map((f) => {
+    const row = document.createElement("tr");
+    row.append(
+      element("td", "", mockTitle(f.mock_id)),
+      element("td", "feedback-stars", stars(f.rating)),
+      element("td", "", DIFFICULTY[f.difficulty] || "–"),
+      element("td", "", f.unclear || "–"),
+      element("td", "feedback-comment", f.comment || "–"),
+      element("td", "", f.score ?? "–"),
+      element("td", "", shortDate(f.updated_at)),
+    );
+    return row;
+  }));
+}
+
+async function loadFeedback() {
+  const { data, error } = await db.rpc("admin_mock_feedback");
+  if (error) {
+    feedbackMessage("feedback-summary", `Feedback couldn't load: ${error.message}`, 7);
+    $("feedback-flags").replaceChildren();
+    feedbackMessage("feedback-rows", "", 7);
+    return;
+  }
+  $("feedback-count").textContent = data.length ? `${data.length}` : "";
+  if (!data.length) {
+    feedbackMessage("feedback-summary", "No answers yet. They appear here once students send the survey after a mock.", 7);
+    $("feedback-flags").replaceChildren(element("p", "panel-empty", "No question flagged yet."));
+    feedbackMessage("feedback-rows", "No answers yet.", 7);
+    return;
+  }
+  feedbackSummary(data);
+  feedbackFlags(data);
+  feedbackRows(data);
+}
+
 // ── One account's details: every finished mock with its time, and its payments ─────────
 
 function duration(ms) {
@@ -534,5 +634,6 @@ function rows() {
   $("search").addEventListener("input", rows);
   loadPayments();
   loadPromos();
+  loadFeedback();
   $("promo-form").addEventListener("submit", addPromo);
 })();
