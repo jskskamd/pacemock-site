@@ -89,17 +89,18 @@
 
       <section class="panel">
         <h2>Promo codes</h2>
-        <p class="panel-note" id="promos-note" aria-live="polite">A code takes a percentage off a paid mock. 100% makes it free and unlocks it straight away.</p>
+        <p class="panel-note" id="promos-note" aria-live="polite">A code takes a percentage off a paid mock. 100% makes it free and unlocks it straight away. For a giveaway, add the winner's account email: the code then works only on that account. Leave the code empty to make a random one.</p>
         <form class="promo-form" id="promo-form">
-          <input class="admin-search" id="promo-new-code" type="text" maxlength="32" pattern="[A-Za-z0-9_\-]{3,32}" placeholder="CODE" aria-label="Code: 3 to 32 letters, numbers, - or _" required>
+          <input class="admin-search" id="promo-new-code" type="text" maxlength="32" pattern="[A-Za-z0-9_\-]{3,32}" placeholder="CODE (empty: random)" aria-label="Code: 3 to 32 letters, numbers, - or _. Leave empty for a random code">
           <label>Discount <input class="admin-search" id="promo-new-percent" type="number" min="1" max="100" value="20" required> %</label>
           <label>Uses <input class="admin-search" id="promo-new-limit" type="number" min="1" placeholder="No limit"></label>
+          <label>For email <input class="admin-search" id="promo-new-email" type="email" maxlength="254" placeholder="Anyone"></label>
           <button class="payment-approve" type="submit">Add code</button>
         </form>
         <div class="table-scroll">
           <table class="attempts admin-table">
-            <thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>On</th><th></th></tr></thead>
-            <tbody id="promo-rows"><tr><td colspan="5">Loading…</td></tr></tbody>
+            <thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>For</th><th>On</th><th></th></tr></thead>
+            <tbody id="promo-rows"><tr><td colspan="6">Loading…</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -123,6 +124,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="config.js?v=45"></script>
   <script src="auth.js?v=45"></script>
-  <script src="admin.js?v=47"></script>
+  <script src="admin.js?v=48"></script>
 </body>
 </html>

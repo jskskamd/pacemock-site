@@ -55,7 +55,7 @@ async function applyPromo() {
   const { data, error } = await db.rpc("promo_percent", { promo: code });
   apply.disabled = false;
   promo = !error && data ? { code, percent: data } : null;
-  promoNote(promo ? `${code} · ${promo.percent}% off` : "This code isn't valid.", !promo);
+  promoNote(promo ? `${code} · ${promo.percent}% off` : "This code isn't valid on this account. A giveaway code only works on the account it was made for.", !promo);
   payPrice();
 }
 

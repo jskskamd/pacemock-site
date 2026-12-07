@@ -232,7 +232,7 @@ function promoRows() {
   if (!promos.length) {
     const row = document.createElement("tr");
     const cell = element("td", "", "No promo codes yet.");
-    cell.colSpan = 5;
+    cell.colSpan = 6;
     row.append(cell);
     $("promo-rows").replaceChildren(row);
     return;
@@ -248,6 +248,7 @@ function promoRows() {
       element("td", "promo-code-cell", promo.code),
       element("td", "", promo.percent === 100 ? "100% · free" : `${promo.percent}%`),
       element("td", "", promo.max_uses ? `${promo.uses} of ${promo.max_uses}` : `${promo.uses}`),
+      element("td", "", promo.for_email || "Anyone"),
       toggle(promo.active, false, `${promo.code} is on`, (box) => setPromoActive(promo, box)),
       actions,
     );
@@ -256,24 +257,35 @@ function promoRows() {
 }
 
 async function savePromo(promo) {
-  return db.rpc("admin_save_promo", { promo: promo.code, pct: promo.percent, use_limit: promo.max_uses, is_active: promo.active });
+  return db.rpc("admin_save_promo", {
+    promo: promo.code, pct: promo.percent, use_limit: promo.max_uses, is_active: promo.active, owner_email: promo.for_email || null,
+  });
+}
+
+// A code nobody can guess, for giveaways: GIFT- and 6 letters or digits (no 0/O or 1/I, so it's easy to read out)
+function randomCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return `GIFT-${[...bytes].map((b) => chars[b % chars.length]).join("")}`;
 }
 
 async function addPromo(e) {
   e.preventDefault();
-  const code = $("promo-new-code").value.trim().toUpperCase();
+  const code = $("promo-new-code").value.trim().toUpperCase() || randomCode();
+  const email = $("promo-new-email").value.trim().toLowerCase();
   const percent = Number($("promo-new-percent").value);
-  const limit = $("promo-new-limit").value ? Number($("promo-new-limit").value) : null;
+  // A code for one person is for one mock, unless a limit is typed
+  const limit = $("promo-new-limit").value ? Number($("promo-new-limit").value) : $("promo-new-email").value.trim() ? 1 : null;
   const existing = promos.find((p) => p.code === code);
-  if (existing && !confirm(`${code} already exists. Replace its discount and limit?`)) return;
-  const promo = { code, percent, max_uses: limit, active: true, uses: existing ? existing.uses : 0 };
+  if (existing && !confirm(`${code} already exists. Replace its discount, limit and email?`)) return;
+  const promo = { code, percent, max_uses: limit, active: true, uses: existing ? existing.uses : 0, for_email: email || null };
   const { error } = await savePromo(promo);
   if (error) {
     $("promos-note").textContent = `Couldn't save: ${error.message}`;
     return;
   }
   promos = [promo, ...promos.filter((p) => p.code !== code)];
-  $("promos-note").textContent = `${code} saved: ${percent}% off${limit ? `, ${limit} uses` : ""}.`;
+  $("promos-note").textContent = `${code} saved: ${percent}% off${limit ? `, ${limit} ${limit === 1 ? "use" : "uses"}` : ""}${email ? `, only for ${email}` : ""}.`;
   $("promo-form").reset();
   promoRows();
 }
