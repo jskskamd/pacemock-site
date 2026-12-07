@@ -38,6 +38,8 @@ function setMode(next) {
   $("password").required = mode !== "forgot";
   $("password").autocomplete = mode === "login" ? "current-password" : "new-password";
   $("password-hint").hidden = mode !== "register" && mode !== "reset";
+  $("form").hidden = false;
+  $("code-form").hidden = true;
   showContext();
   say("");
 }
@@ -58,6 +60,11 @@ function askToVerify(email, text) {
   pendingEmail = email;
   say(text);
   $("resend").hidden = false;
+  // The email has a code as well as the link; typing it here keeps the student in this browser
+  $("form").hidden = true;
+  $("code-form").hidden = false;
+  $("code").value = "";
+  $("code").focus();
 }
 
 const actions = {
@@ -67,7 +74,7 @@ const actions = {
       window.pmTrack?.("login", { method: "email" });
       return location.assign(afterLogin);
     }
-    if (/confirm/i.test(error.message)) return askToVerify(email, "Please verify your email first. Check your inbox.");
+    if (/confirm/i.test(error.message)) return askToVerify(email, `Please confirm your email first. Type the code we sent to ${email}, or open the link in that email.`);
     say(/invalid login/i.test(error.message) ? "Wrong email or password." : "We couldn't log you in. Please try again in a minute.");
   },
   async register(email, password) {
@@ -80,7 +87,7 @@ const actions = {
     // Supabase returns no identities when the email already has an account
     if (data.user && data.user.identities.length === 0) return say("This email already has an account. Log in instead.");
     window.pmTrack?.("sign_up", { method: "email" });
-    askToVerify(email, `We sent a verification link to ${email}. Open it to finish registering.`);
+    askToVerify(email, `We sent a code to ${email}. Type it below, or open the link in the email. Check Spam if it isn't there in a minute.`);
   },
   async forgot(email) {
     const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: pageUrl("login.html") });
@@ -99,6 +106,19 @@ $("form").addEventListener("submit", async (e) => {
   $("submit").disabled = true;
   await actions[mode]($("email").value.trim(), $("password").value);
   $("submit").disabled = false;
+});
+
+$("code-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const token = $("code").value.replace(/\D/g, "");
+  if (token.length < 6) return say("The code is the row of digits in the email.");
+  $("code-submit").disabled = true;
+  const { error } = await db.auth.verifyOtp({ email: pendingEmail, token, type: "signup" });
+  $("code-submit").disabled = false;
+  // Supabase gives one message for a wrong code and an expired one
+  if (error) return say("That code didn't work. Check the digits, or press \"Send the email again\" for a new one. A code lasts 1 hour.");
+  window.pmTrack?.("email_confirmed", { method: "code" });
+  location.assign(afterLogin);
 });
 
 $("switch").addEventListener("click", () => setMode(MODES[mode].to));
