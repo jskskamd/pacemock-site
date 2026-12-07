@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=45">
+  <link rel="stylesheet" href="style.css?v=47">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=1"></script>
 </head>
@@ -29,13 +29,15 @@
     </a>
 
     <h1 class="auth-title" id="title"></h1>
+    <p class="auth-context" id="context" hidden></p>
 
     <form class="auth-form" id="form">
       <label id="email-field">Email
         <input id="email" type="email" autocomplete="email" required>
       </label>
       <label id="password-field">Password
-        <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+        <input id="password" type="password" autocomplete="current-password" minlength="8" required aria-describedby="password-hint">
+        <small class="auth-hint" id="password-hint" hidden>At least 8 characters</small>
       </label>
       <button class="get-started" id="submit" type="submit"></button>
     </form>
@@ -52,6 +54,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="config.js?v=45"></script>
   <script src="auth.js?v=45"></script>
-  <script src="login.js?v=48"></script>
+  <script src="login.js?v=49"></script>
 </body>
 </html>
