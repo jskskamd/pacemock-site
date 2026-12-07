@@ -1,7 +1,7 @@
 // Pacemock analytics: a thin layer over Google Analytics 4.
 // Paste the Measurement ID from GA4 (Admin > Data streams > Web, it looks like G-XXXXXXXXXX).
 // It is public by design, not a secret. While it is empty, nothing is loaded or sent.
-const GA_ID = "";
+const GA_ID = "G-BX44BLDZ2J";
 
 (function () {
   const live = location.hostname === "pacemock.com" || location.hostname === "www.pacemock.com";
