@@ -2,9 +2,6 @@
 // Unlocking the mock in the admin panel or with the bot approves the payment (see the payments SQL, kept outside this public repo).
 // A promo code takes a percentage off; the database works out the discount (promo codes SQL, kept outside this public repo),
 // and a 100% code unlocks the mock straight away.
-// Minutes the window gives the buyer to pay. Running out only changes the label: the form still works,
-// so someone who has already transferred can always send their name.
-const PAY_MINUTES = 5;
 const tenge = (amount) => `${amount.toLocaleString("ru-RU")} ₸`;
 const PRICE = tenge(PAYMENT.price);
 
@@ -12,7 +9,6 @@ const PRICE = tenge(PAYMENT.price);
 const paymentStatus = new Map();
 let payUser = null;
 let paying = null;
-let payTimer;
 // The applied promo code, as { code, percent }
 let promo = null;
 
@@ -29,8 +25,6 @@ function payShowView(view) {
   payEl("pay-done").hidden = view !== "done";
   payEl("pay-signin").hidden = view !== "signin";
   payPrice(view);
-  if (view === "form" && !isFree()) startPayTimer();
-  else stopPayTimer();
 }
 
 // The price with any discount. A free mock needs no transfer, so the Kaspi parts go away.
@@ -41,30 +35,10 @@ function payPrice(view = payEl("pay-form").hidden ? "" : "form") {
   payEl("pay-old").hidden = !percent;
   const transfer = view === "form" && !isFree();
   payEl("kaspi").hidden = !transfer;
-  payEl("pay-timer").hidden = !transfer;
+  payEl("pay-speed").hidden = !transfer;
   payEl("pay-hint").hidden = !transfer;
   payEl("sender-field").hidden = !transfer;
-  payEl("pay-submit").textContent = isFree() ? "Unlock for free" : "Send for review";
-  if (!transfer) stopPayTimer();
-}
-
-function stopPayTimer() {
-  clearInterval(payTimer);
-  payTimer = undefined;
-}
-
-function startPayTimer() {
-  stopPayTimer();
-  const ends = Date.now() + PAY_MINUTES * 60 * 1000;
-  const tick = () => {
-    const left = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
-    payEl("pay-time").textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-    payEl("pay-timer-label").textContent = left ? "Pay within" : "Time's up";
-    payEl("pay-timer").classList.toggle("over", !left);
-    if (!left) clearInterval(payTimer);
-  };
-  tick();
-  payTimer = setInterval(tick, 1000);
+  payEl("pay-submit").textContent = isFree() ? "Unlock for free" : "I've paid, send for review";
 }
 
 function promoNote(text, bad) {
@@ -83,8 +57,6 @@ async function applyPromo() {
   promo = !error && data ? { code, percent: data } : null;
   promoNote(promo ? `${code} · ${promo.percent}% off` : "This code isn't valid.", !promo);
   payPrice();
-  // Going from free back to paid shows the Kaspi parts again, so the timer starts then
-  if (!isFree() && !payTimer) startPayTimer();
 }
 
 // What a locked mock says under its name
@@ -96,14 +68,15 @@ function payShowDone(unlocked) {
   payEl("pay-done-title").textContent = unlocked ? "Unlocked" : "Sent for review";
   payEl("pay-done-text").textContent = unlocked
     ? "Your promo code covers the whole price. The mock is open on this account."
-    : "We'll find your transfer by your Kaspi name and unlock the mock on this account. It opens here once it's approved.";
+    : "We'll find your transfer by your Kaspi name, usually within a few minutes, and unlock the mock on this account. Refresh this page to open it.";
   payEl("pay-ok").textContent = unlocked ? "Open my mocks" : "Done";
   payEl("pay-ok").dataset.reload = unlocked ? "yes" : "";
   payShowView("done");
 }
 
-// note is the locked row's note, updated once the payment is sent
-function openPayment(mockId, title, note) {
+// note is the locked row's note, updated once the payment is sent.
+// extras.what lists what the mock includes; extras.back is where sign-up returns the buyer to.
+function openPayment(mockId, title, note, extras = {}) {
   paying = { mockId, note };
   promo = null;
   payEl("promo-code").value = "";
@@ -111,6 +84,11 @@ function openPayment(mockId, title, note) {
   payEl("promo-toggle").hidden = false;
   promoNote("");
   payEl("pay-for").textContent = title;
+  payEl("pay-what").replaceChildren(...(extras.what || []).map((line) => Object.assign(document.createElement("li"), { textContent: line })));
+  payEl("pay-what").hidden = !extras.what;
+  const back = encodeURIComponent(extras.back || "index.html");
+  payEl("pay-register").href = `login.html?mode=register&next=${back}`;
+  payEl("pay-login").href = `login.html?next=${back}`;
   payShowError("");
   const status = paymentStatus.get(mockId);
   if (payUser && status === "pending") payShowDone(false);
@@ -163,12 +141,11 @@ async function setupPayment(user) {
   payUser = user;
 
   payEl("kaspi-phone").textContent = PAYMENT.kaspiPhone;
-  payEl("kaspi-to").textContent = `Kaspi · recipient ${PAYMENT.recipient}`;
+  payEl("kaspi-to").textContent = `Kaspi · ${PAYMENT.recipient}, Pacemock team`;
 
   payEl("pay-close").addEventListener("click", () => sheet.close());
   // After a free unlock the page reloads, so the mock shows as open
   payEl("pay-ok").addEventListener("click", (e) => (e.currentTarget.dataset.reload ? location.reload() : sheet.close()));
-  sheet.addEventListener("close", stopPayTimer);
   // A click on the dimmed backdrop lands on the dialog itself
   sheet.addEventListener("click", (e) => { if (e.target === sheet) sheet.close(); });
   payEl("pay-form").addEventListener("submit", sendPayment);

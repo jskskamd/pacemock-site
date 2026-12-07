@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=45">
-  <link rel="stylesheet" href="mock.css?v=49">
+  <link rel="stylesheet" href="mock.css?v=50">
   <link rel="stylesheet" href="winter-exam.css?v=47">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=1"></script>
@@ -126,6 +126,12 @@
       <button class="next" id="show-review" type="button">See solutions</button>
       <button class="previous share-score" id="share-score" type="button" hidden>Share my score</button>
     </div>
+    <aside class="next-mock" id="next-mock" hidden>
+      <p class="next-mock-label">Next step</p>
+      <h2 id="next-mock-title"></h2>
+      <p id="next-mock-text"></p>
+      <a id="next-mock-go" href="index.html"></a>
+    </aside>
   </main>
 
   <main class="review" id="review" hidden>
@@ -182,7 +188,7 @@
         TESTS[id] = data;
       }
       const script = document.createElement("script");
-      script.src = "mock.js?v=50";
+      script.src = "mock.js?v=51";
       document.body.append(script);
     })();
   </script>

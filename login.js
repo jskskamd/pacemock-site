@@ -11,7 +11,7 @@ const pageUrl = (name) => new URL(name, location.href).href;
 // After logging in or verifying, go back to a finished mock if one sent you here, otherwise home
 const next = new URLSearchParams(location.search).get("next") || "";
 // A test finished while signed out rides along as r=…, so it survives the email opening in another browser
-const afterLogin = /^mock\.html\?subject=[a-z0-9]+(&r=\d+_[a-h-]+_[0-9a-z]+)?$/.test(next) || next === "account.html" ? next : "index.html";
+const afterLogin = /^mock\.html\?subject=[a-z0-9]+(&r=\d+_[a-h-]+_[0-9a-z]+)?$/.test(next) || /^index\.html\?pay=\d$/.test(next) || next === "account.html" ? next : "index.html";
 // Sent here from a finished mock: the free mocks have names, a paid one is "your mock"
 const finishedMock = { math: "Math Mock 1", crit: "Critical Thinking Mock 1" }[(/^mock\.html\?subject=([a-z0-9]+)&r=/.exec(next) || [])[1]]
   || (/&r=/.test(next) ? "mock" : "");

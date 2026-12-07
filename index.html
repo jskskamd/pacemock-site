@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="winter.css?v=50">
+  <link rel="stylesheet" href="winter.css?v=51">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=1"></script>
 </head>
@@ -415,6 +415,7 @@
     <div class="pay-card">
       <p class="pay-label" id="pay-for"></p>
       <p class="pay-amount"><span id="pay-amount"></span> <s class="pay-old" id="pay-old" hidden></s></p>
+      <ul class="pay-what" id="pay-what" hidden></ul>
       <div class="kaspi" id="kaspi">
         <div>
           <p class="kaspi-phone" id="kaspi-phone"></p>
@@ -422,7 +423,7 @@
         </div>
         <button class="kaspi-copy" id="kaspi-copy" type="button">Copy</button>
       </div>
-      <p class="pay-timer" id="pay-timer"><span aria-hidden="true">⏳</span> <span id="pay-timer-label">Pay within</span> <strong id="pay-time">5:00</strong></p>
+      <p class="pay-timer" id="pay-speed"><span aria-hidden="true">✓</span> Usually unlocked within a few minutes of sending your name.</p>
     </div>
     <form class="pay-form" id="pay-form" novalidate>
       <div class="promo">
@@ -447,9 +448,11 @@
       <button class="pay-submit" id="pay-ok" type="button">Done</button>
     </div>
     <div class="pay-signin" id="pay-signin" hidden>
-      <p class="pay-hint">Create an account first, so we can unlock the mock for you after you pay.</p>
-      <a class="pay-submit" href="login.html?mode=register">Create an account</a>
+      <p class="pay-hint">Create a free account first, so we can unlock the mock on it after you pay. You'll come back here after signing up.</p>
+      <a class="pay-submit" id="pay-register" href="login.html?mode=register">Create an account</a>
+      <a class="pay-login" id="pay-login" href="login.html">I already have an account</a>
     </div>
+    <p class="pay-help">Questions about paying? <a href="https://t.me/Pacemock" target="_blank" rel="noopener">Telegram @Pacemock</a></p>
   </dialog>
 
   <div class="greeting" id="greeting" role="status" aria-live="polite"></div>
@@ -463,7 +466,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
   <script src="config.js?v=45"></script>
   <script src="auth.js?v=45"></script>
-  <script src="pay.js?v=47"></script>
+  <script src="pay.js?v=48"></script>
   <script>
     const hero = document.getElementById("hero");
     const startButton = document.getElementById("start-mock");
@@ -661,7 +664,7 @@
       if (open) row.href = mock.href;
       if (locked) {
         row.type = "button";
-        row.addEventListener("click", () => openPayment(mock.exclusive, `${subjectTitle} ${mock.name}`, note));
+        row.addEventListener("click", () => openPayment(mock.exclusive, `${subjectTitle} ${mock.name}`, note, payExtras(mock.name)));
       }
       name.className = "mock-name";
       name.textContent = subjectTitle;
@@ -671,13 +674,34 @@
       return row;
     }
 
+    // What a paid mock includes, shown above the price, and where sign-up should send the buyer back to.
+    // One payment opens every part of the mock.
+    function payExtras(name) {
+      const parts = Object.values(SUBJECTS).filter((s) => s.mocks.some((m) => m.name === name));
+      return {
+        what: [...parts.map((s) => `30 new ${s.title} questions, 60 minutes`), "Worked solutions for every question", "Your score and accuracy by topic"],
+        back: `index.html?pay=${name.replace(/\D/g, "")}`,
+      };
+    }
+
+    // index.html?pay=2 (from the results page, the account page or sign-up) opens Mock 2 straight away:
+    // its payment if it isn't bought yet, otherwise its parts
+    function openFromLink() {
+      const number = new URLSearchParams(location.search).get("pay");
+      const button = /^\d+$/.test(number || "") && document.querySelector(`[data-mock="Mock ${number}"]`);
+      if (!button) return;
+      history.replaceState(null, "", location.pathname);
+      openMocks({ detail: 0 });
+      button.click();
+    }
+
     // A mock's Math and Critical Thinking parts take the place of the mock buttons
     function openMock(e) {
       const name = e.currentTarget.dataset.mock;
       // Not bought yet: no look inside, straight to payment
       if (isPaid(name) && !ownsAny(name)) {
         const parts = Object.values(SUBJECTS).filter((s) => s.mocks.some((m) => m.name === name)).map((s) => s.title);
-        openPayment(paidPartOf(name), `${name} · ${parts.join(" + ")}`, e.currentTarget.querySelector(".mock-note"));
+        openPayment(paidPartOf(name), `${name} · ${parts.join(" + ")}`, e.currentTarget.querySelector(".mock-note"), payExtras(name));
         return;
       }
       document.getElementById("subject-title").textContent = name;
@@ -697,11 +721,12 @@
       if (e.detail === 0) document.querySelector("[data-mock]").focus({ preventScroll: true });
     });
 
-    setupAccount().then((user) => {
-      setupPayment(user).then(refreshMockNotes);
-      if (!user) return;
-      document.getElementById("get-started").hidden = true;
-      addAccountMocks();
+    setupAccount().then(async (user) => {
+      // Ownership and payment status must be known before a ?pay= link decides what to open
+      await Promise.all([setupPayment(user), user && addAccountMocks()]);
+      if (user) document.getElementById("get-started").hidden = true;
+      refreshMockNotes();
+      openFromLink();
     });
 
     // The database only returns the mocks this account is allowed to open

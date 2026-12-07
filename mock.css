@@ -337,6 +337,14 @@ sup { font-size: 0.72em; line-height: 0; }
 
 .previous:disabled, .next:disabled { opacity: 0.45; cursor: default; }
 
+/* After the score: the next mock to take, or to buy */
+.next-mock { margin: 20px 0 0; padding: 18px; border-radius: 16px; text-align: left; color: #fff; background: linear-gradient(150deg, #2b66dc, #13277a); }
+.next-mock-label { margin: 0; font-size: 13px; opacity: .8; }
+.next-mock h2 { margin: 2px 0 6px; font-size: 20px; letter-spacing: -.015em; }
+.next-mock p { margin: 0 0 14px; font-size: 15px; line-height: 1.5; opacity: .92; }
+.next-mock a { display: grid; place-items: center; height: 46px; border-radius: 12px; background: #fff; color: #163a9a; font-weight: 700; text-decoration: none; }
+.next-mock a:hover { background: #eaf1ff; }
+
 /* Finish confirmation */
 .confirm {
   width: min(400px, calc(100% - 32px));

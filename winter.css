@@ -864,6 +864,12 @@ input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px c
 .pay-done h3 { margin: 0 0 6px; }
 .pay-done p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
 .pay-signin { margin-top: 16px; display: grid; gap: 12px; }
+/* What a paid mock includes, inside the blue price card */
+.pay-what { margin: -4px 0 14px; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13px; }
+.pay-what li::before { content: "✓"; margin-right: 8px; color: var(--gold, #f2b544); font-weight: 700; }
+.pay-login { justify-self: center; color: var(--muted); font-size: 14px; font-weight: 600; }
+.pay-help { margin: 14px 0 0; text-align: center; font-size: 13px; color: var(--muted); }
+.pay-help a { color: inherit; font-weight: 600; }
 [hidden] { display: none !important; }
 
 /* ---------- Responsive ---------- */

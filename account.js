@@ -271,7 +271,8 @@ const topicLabel = (name) => name.split(" ").slice(1).join(" ") || name;
 // One clear suggestion: what to do next, and a button that does it
 function recommendation(attempts, accessible) {
   const canOpen = (id) => FREE.has(id) || accessible.has(id);
-  const link = (id) => (canOpen(id) ? `mock.html?subject=${id}` : "index.html");
+  // A mock this account doesn't have opens its payment on the home page
+  const link = (id) => (canOpen(id) ? `mock.html?subject=${id}` : `index.html?pay=${(String(id).match(/\d+$/) || ["1"])[0]}`);
   if (!attempts.length) {
     return {
       title: "Start with the free Math Mock 1",
