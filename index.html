@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="winter.css?v=51">
+  <link rel="stylesheet" href="winter.css?v=52">
   <script src="theme.js?v=45"></script>
   <script src="analytics.js?v=1"></script>
 </head>
@@ -74,6 +74,16 @@
       </div>
     </div>
   </header>
+
+  <!-- Giveaway strip: shown until the end of 31 Dec (Astana time), or until closed -->
+  <aside class="giveaway wrap" id="giveaway" aria-label="Mock giveaway" hidden>
+    <div class="giveaway-inner">
+      <span class="giveaway-gift" aria-hidden="true">🎁</span>
+      <p class="giveaway-text"><b>Mock Giveaway:</b> next mock for <b class="giveaway-price">129 ₸</b> <s>1 290 ₸</s>. Repost our post to your Telegram and Instagram stories to get a code. <span class="giveaway-until">Until 31 December.</span></p>
+      <a class="giveaway-link" href="https://t.me/Pacemock" target="_blank" rel="noopener">How to join <span aria-hidden="true">→</span></a>
+      <button class="giveaway-close" id="giveaway-close" type="button" aria-label="Hide the giveaway">×</button>
+    </div>
+  </aside>
 
   <main class="stage wrap">
     <section class="card" id="hero" tabindex="-1">
@@ -763,6 +773,22 @@
     });
   </script>
 
+
+  <script>
+    // Giveaway strip: ends 1 Jan 2027 00:00 Astana time (UTC+5)
+    (() => {
+      const strip = document.getElementById("giveaway");
+      const key = "pm-giveaway-closed";
+      let closed = false;
+      try { closed = localStorage.getItem(key) === "1"; } catch (e) {}
+      if (closed || Date.now() >= Date.parse("2027-01-01T00:00:00+05:00")) return;
+      strip.hidden = false;
+      document.getElementById("giveaway-close").addEventListener("click", () => {
+        strip.hidden = true;
+        try { localStorage.setItem(key, "1"); } catch (e) {}
+      });
+    })();
+  </script>
 
   <!-- New Year Edition 2027: the seasonal layer, after the site’s own scripts -->
   <script src="winter.js?v=46"></script>
