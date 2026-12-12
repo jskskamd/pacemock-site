@@ -16,6 +16,27 @@ const GA_ID = "G-BX44BLDZ2J";
     } catch (e) { /* analytics must never break the site */ }
   };
 
+  // Where this visitor first came from, saved with their account when they register (see login.js).
+  // A tagged link wins (?src=partner-neo, ?utm_source=telegram&utm_campaign=chat-nis, ?ref=...);
+  // otherwise the site they came from, such as t.me or google.com. Only the first visit counts.
+  try {
+    const params = new URLSearchParams(location.search);
+    const tag = (name) => (params.get(name) || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 40);
+    const source = tag("src") || tag("utm_source");
+    let from = "";
+    try { from = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (e) { /* no referrer */ }
+    if (from.endsWith("pacemock.com")) from = "";
+    if (!localStorage.getItem("pm-source") && (source || from || tag("ref"))) {
+      localStorage.setItem("pm-source", JSON.stringify({
+        source: source || from || "direct",
+        campaign: tag("utm_campaign"),
+        ref: tag("ref"),
+        landing: location.pathname.slice(0, 60),
+        first_seen: new Date().toISOString().slice(0, 10),
+      }));
+    }
+  } catch (e) { /* storage blocked: no source, nothing breaks */ }
+
   // Telegram clicks, wherever the link is on the page
   document.addEventListener("click", (e) => {
     const link = e.target.closest && e.target.closest('a[href*="t.me/"]');

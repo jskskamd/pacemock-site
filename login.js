@@ -67,6 +67,16 @@ function askToVerify(email, text) {
   $("code").focus();
 }
 
+// Where the student first came from (saved by analytics.js), kept on the account so growth can be counted per channel
+function signupSource() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("pm-source") || "null");
+    return saved ? { signup_source: saved } : {};
+  } catch (e) {
+    return {};
+  }
+}
+
 const actions = {
   async login(email, password) {
     const { error } = await db.auth.signInWithPassword({ email, password });
@@ -81,7 +91,7 @@ const actions = {
     const { data, error } = await db.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: pageUrl(afterLogin) },
+      options: { emailRedirectTo: pageUrl(afterLogin), data: signupSource() },
     });
     if (error) return say(error.message);
     // Supabase returns no identities when the email already has an account
