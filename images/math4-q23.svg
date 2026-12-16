@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 190" width="380" height="190" font-family="Arial, Helvetica, sans-serif" font-size="15">
+  <rect width="380" height="190" fill="#fff"/>
+  <polygon points="40,40 180,40 340,160 40,160" fill="none" stroke="#222" stroke-width="2"/>
+  <!-- right angles at A and D -->
+  <polyline points="52,40 52,52 40,52" fill="none" stroke="#222" stroke-width="1.4"/>
+  <polyline points="52,160 52,148 40,148" fill="none" stroke="#222" stroke-width="1.4"/>
+  <!-- angle C -->
+  <path d="M 314 160 A 26 26 0 0 1 319.2 144.4" fill="none" stroke="#1f4fd1" stroke-width="1.6"/>
+  <text x="28" y="36">A</text>
+  <text x="184" y="34">B</text>
+  <text x="346" y="170">C</text>
+  <text x="26" y="176">D</text>
+  <text x="110" y="30" text-anchor="middle">7 cm</text>
+  <text x="34" y="105" text-anchor="end">6 cm</text>
+</svg>
