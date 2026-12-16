@@ -7,6 +7,6 @@ const SUPABASE_KEY = "sb_publishable_bTPHBoMF8R1JfDIA4BnanQ_34vVpGHx";
 // Price of one exclusive mock and the Kaspi account that receives the transfer
 const PAYMENT = {
   price: 1290,
-  kaspiPhone: "+7 778 200 20 57",
+  kaspiPhone: "+7 708 200 20 57",
   recipient: "Асқар М.",
 };
