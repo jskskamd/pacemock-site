@@ -81,7 +81,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></svg>
         </button>
         <p class="passage" id="passage" hidden></p>
-        <table class="question-table" id="question-table" hidden></table>
+        <div class="table-scroll"><table class="question-table" id="question-table" hidden></table></div>
         <p class="passage" id="passage-after" hidden></p>
         <p class="question-text" id="question-text"></p>
         <img class="question-image" id="question-image" alt="" hidden>
@@ -235,7 +235,7 @@
         TESTS[id] = data;
       }
       const script = document.createElement("script");
-      script.src = "mock.js?v=54";
+      script.src = "mock.js?v=55";
       document.body.append(script);
     })();
   </script>

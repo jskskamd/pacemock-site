@@ -561,7 +561,9 @@ function reviewItem(q, index) {
   if (q.table) {
     const table = element("table", "question-table");
     table.append(...tableParts(q.table));
-    item.append(table);
+    const scroll = element("div", "table-scroll");
+    scroll.append(table);
+    item.append(scroll);
   }
   if (q.passageAfter) item.append(element("p", "passage", q.passageAfter));
   item.append(...(q.passage ? [image, text] : [text, image]).filter(Boolean));
