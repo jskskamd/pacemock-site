@@ -587,6 +587,8 @@
 
     const owned = new Set();
     const EXCLUSIVE = new Set(Object.values(SUBJECTS).flatMap((s) => s.mocks.map((m) => m.exclusive)));
+    // Parts already in the database but not on sale yet (Mock 4 waits for its Critical Thinking part)
+    const UNRELEASED = new Set(["math4"]);
 
     const MOCK_NAMES = [...new Set(Object.values(SUBJECTS).flatMap((s) => s.mocks.map((m) => m.name)))];
     const partsOf = (name) => Object.values(SUBJECTS).flatMap((s) => s.mocks.filter((m) => m.name === name));
@@ -758,7 +760,7 @@
       const { data } = await db.from("mocks").select("id, title, minutes, total");
       for (const mock of data || []) {
         owned.add(mock.id);
-        if (EXCLUSIVE.has(mock.id)) continue;
+        if (EXCLUSIVE.has(mock.id) || UNRELEASED.has(mock.id)) continue;
         const link = document.createElement("a");
         const text = document.createElement("span");
         const name = document.createElement("span");
