@@ -11,6 +11,7 @@ const TITLES = {
   math3: "Mathematics Mock 3",
   crit: "Critical Thinking & PS Mock 1",
   crit2: "Critical Thinking & PS Mock 2",
+  crit3: "Critical Thinking & PS Mock 3",
 };
 const ORDER = Object.keys(TITLES);
 
@@ -203,7 +204,7 @@ function byTopic(attempts) {
 
 // ── Next step, sections and percentiles ─────────────────────────────────────
 
-const SUBJECT_MOCKS = { math: ["math", "math2", "math3"], crit: ["crit", "crit2"] };
+const SUBJECT_MOCKS = { math: ["math", "math2", "math3"], crit: ["crit", "crit2", "crit3"] };
 const SUBJECT_NAMES = { math: "Math", crit: "Critical Thinking" };
 const FREE = new Set(["math", "crit"]);
 const subjectOf = (id) => (String(id).startsWith("crit") ? "crit" : "math");
