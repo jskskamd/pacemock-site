@@ -391,7 +391,8 @@ function finish() {
 const NEXT_MOCK = {
   math: { id: "math2", number: 2, text: "30 new Math and 30 new Critical Thinking questions, with worked solutions and your accuracy by topic. One payment opens both." },
   crit: { id: "crit2", number: 2, text: "30 new Critical Thinking and 30 new Math questions, with worked solutions and your accuracy by topic. One payment opens both." },
-  math2: { id: "math3", number: 3, text: "30 new Math questions, with worked solutions and your accuracy by topic." },
+  math2: { id: "math3", number: 3, text: "30 new Math and 30 new Critical Thinking questions, with worked solutions and your accuracy by topic. One payment opens both." },
+  crit2: { id: "crit3", number: 3, text: "30 new Critical Thinking and 30 new Math questions, with worked solutions and your accuracy by topic. One payment opens both." },
 };
 
 async function showNextMock() {
