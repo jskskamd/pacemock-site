@@ -544,6 +544,58 @@ sup { font-size: 0.72em; line-height: 0; }
 
 .solution strong { display: block; margin-bottom: 4px; }
 
+/* Worked solution card: folded until opened, notebook lines, one handwritten note */
+.sol { margin-top: 16px; border: 1px solid var(--bar-line); border-radius: 14px; overflow: hidden; }
+
+.sol-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 18px;
+  background: var(--hover);
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sol-hint { color: var(--muted); font-size: 14px; font-weight: 500; }
+
+.sol-body {
+  position: relative;
+  padding: 16px 20px 18px 34px;
+  background: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(110, 145, 210, 0.13) 31px 32px);
+}
+
+.sol-body::before { content: ""; position: absolute; top: 0; bottom: 0; left: 18px; width: 2px; background: rgba(217, 83, 74, 0.45); }
+
+.sol-you { margin: 0 0 12px; padding: 9px 14px; background: #fde4e1; border-radius: 10px; color: #47150f; line-height: 1.5; }
+
+.sol-steps { margin: 0; padding: 0; list-style: none; counter-reset: step; font-size: 17px; line-height: 32px; }
+
+.sol-steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); counter-increment: step; }
+
+.sol-steps li::before { content: counter(step) "."; color: var(--muted); }
+
+.sol-answer { padding: 1px 7px; background: #dff5e7; border-radius: 6px; color: #16733d; font-weight: 700; }
+
+.sol-note {
+  margin: 12px 0 0;
+  color: var(--marked-text);
+  font-family: "Segoe Print", "Bradley Hand", "Noteworthy", "Chalkboard SE", "Comic Sans MS", cursive;
+  font-size: 15px;
+  line-height: 1.6;
+  transform: rotate(-0.6deg);
+  transform-origin: left;
+}
+
+[data-theme="dark"] .sol-you { background: #48201d; color: #ffd9d4; }
+
+[data-theme="dark"] .sol-answer { background: #173a26; color: #7fe0a4; }
+
 /* The list sits below the question on phones, so it only slides away on wider screens */
 @media (min-width: 821px) {
   .exam.side-closed { grid-template-columns: 0 minmax(0, 1fr); }

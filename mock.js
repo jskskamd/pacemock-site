@@ -579,7 +579,9 @@ function reviewItem(q, index) {
     typed.loading = "lazy";
     item.append(typed);
   }
-  if (q.solutionImage) {
+  if (q.steps) {
+    item.append(solutionCard(q, chosen, index));
+  } else if (q.solutionImage) {
     const sheet = element("img", "solution-sheet");
     sheet.src = q.solutionImage;
     sheet.alt = q.solution ? q.solution.replace(/\^\{([^}]*)\}/g, "^$1") : `Worked solution for question ${index + 1}`;
@@ -595,6 +597,51 @@ function reviewItem(q, index) {
     item.append(solution);
   }
   return item;
+}
+
+// The worked solution, folded until opened. A wrong pick gets a note about that option first.
+function solutionCard(q, chosen, index) {
+  const card = element("div", "sol");
+  const toggle = element("button", "sol-toggle");
+  const label = element("span", "sol-label", "How to solve it");
+  const hint = element("span", "sol-hint", "Show");
+  const body = element("div", "sol-body");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", "false");
+  toggle.setAttribute("aria-controls", `sol-${index + 1}`);
+  body.id = `sol-${index + 1}`;
+  body.hidden = true;
+  toggle.append(label, hint);
+  toggle.addEventListener("click", () => {
+    const open = body.hidden;
+    body.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+    hint.textContent = open ? "Hide" : "Show";
+  });
+
+  const note = chosen !== undefined && chosen !== q.answer ? q.wrong?.[chosen] : null;
+  if (note) {
+    const you = element("p", "sol-you");
+    const picked = element("strong", "", LETTERS[chosen]);
+    you.append("You picked ", picked, ". ", ...richText(note));
+    body.append(you);
+  }
+  const steps = element("ol", "sol-steps");
+  steps.append(...q.steps.map((step) => {
+    const li = document.createElement("li");
+    const text = document.createElement("span");
+    // [[...]] marks the answer inside the last step
+    step.split(/\[\[(.+?)\]\]/).forEach((part, i) => {
+      if (i % 2) text.append(element("span", "sol-answer", part));
+      else text.append(...richText(part));
+    });
+    li.append(text);
+    return li;
+  }));
+  body.append(steps);
+  if (q.note) body.append(element("p", "sol-note", q.note));
+  card.append(toggle, body);
+  return card;
 }
 
 // Green for right, red for wrong, gray for skipped. A number jumps to its question.
